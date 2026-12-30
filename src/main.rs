@@ -25,6 +25,11 @@ struct Options {
     #[clap(short, long)]
     output: Option<Utf8PathBuf>,
 
+    /// List the open placeholders without writing a PDF, and fail if any is
+    /// open.
+    #[clap(long, conflicts_with = "output")]
+    check: bool,
+
     /// The author of the document, for the PDF's metadata [default: none].
     #[clap(long, value_name = "NAME", env = "ENGROSS_AUTHOR")]
     author: Option<String>,
@@ -39,6 +44,9 @@ struct Options {
 pub enum ProgramError {
     #[error(transparent)]
     Engross(#[from] engross::Error),
+
+    #[error("`{input}` has {count} open {}", if *.count == 1 { "placeholder" } else { "placeholders" })]
+    Open { input: Utf8PathBuf, count: usize },
 
     #[error(transparent)]
     Io(#[from] io::Error),
@@ -58,6 +66,7 @@ impl From<&ProgramError> for SysexitsError {
                 Failed { .. } => EX_DATAERR,
                 _ => EX_SOFTWARE,
             },
+            ProgramError::Open { .. } => EX_DATAERR,
             ProgramError::Io(error) => error.into(),
         }
     }
@@ -114,14 +123,29 @@ pub fn run() -> Result<(), ProgramError> {
 
     // Clap requires the input unless `--license` or `--version` was given:
     let input = options.input.expect("input is required");
-    let output = options
-        .output
-        .unwrap_or_else(|| input.with_extension("pdf"));
 
     let mut engross = engross::Options::default();
     engross.author = given(options.author);
     engross.font = given(options.font);
 
+    // List the open placeholders, if requested:
+    if options.check {
+        let open = engross::check(input.as_std_path(), &engross)?;
+        if open.is_empty() {
+            println!("{input}: nothing open");
+            return Ok(());
+        }
+        println!("{input}: {} open", open.len());
+        for text in &open {
+            println!("  [{text}]");
+        }
+        let count = open.len();
+        return Err(ProgramError::Open { input, count });
+    }
+
+    let output = options
+        .output
+        .unwrap_or_else(|| input.with_extension("pdf"));
     let report = engross::typeset(input.as_std_path(), output.as_std_path(), &engross)?;
     let program = env!("CARGO_PKG_NAME");
     for warning in &report.warnings {
@@ -130,6 +154,7 @@ pub fn run() -> Result<(), ProgramError> {
     for line in &report.log {
         eprintln!("{line}");
     }
+    eprintln!("{output}: {report}");
     Ok(())
 }
 

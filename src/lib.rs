@@ -17,8 +17,8 @@ mod typst;
 pub use error::*;
 pub use font::DEFAULT_FONT;
 
-use assets::Assets;
-use std::{fs, path::Path};
+use assets::{Assets, BUNDLED_FONT};
+use std::{fmt, fs, path::Path};
 use tracing::info;
 
 /// How to typeset a document.
@@ -50,6 +50,21 @@ pub struct Report {
     pub log: Vec<String>,
 }
 
+impl fmt::Display for Report {
+    /// Writes the state of the document in a few words, such as "draft, 3
+    /// open, 2 to sign".
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.open.len() {
+            0 => write!(f, "nothing open")?,
+            count => write!(f, "draft, {count} open")?,
+        }
+        if !self.fields.is_empty() {
+            write!(f, ", {} to sign", self.fields.len())?;
+        }
+        Ok(())
+    }
+}
+
 /// Typesets the Markdown file `input` as the PDF file `output`.
 ///
 /// # Errors
@@ -61,10 +76,7 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
     if output == input {
         return Err(Error::OutputIsInput(output.into()));
     }
-    fs::File::open(input).map_err(|source| Error::Read {
-        path: input.into(),
-        source,
-    })?;
+    readable(input)?;
     let assets = Assets::write().map_err(Error::Temporary)?;
     let font = font::choose(options.font.as_deref())?;
 
@@ -90,6 +102,32 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
         warnings: font.warning.into_iter().collect(),
         log,
     })
+}
+
+/// Returns the placeholders that are still open in the Markdown file
+/// `input`, in document order, without typesetting it.
+///
+/// # Errors
+///
+/// Returns an error if the input can't be read, or if Pandoc is missing or
+/// fails, as it does for a field marker that isn't known.
+pub fn check(input: &Path, _options: &Options) -> Result<Vec<String>, Error> {
+    readable(input)?;
+    let assets = Assets::write().map_err(Error::Temporary)?;
+    let variables = pandoc::Variables {
+        font: BUNDLED_FONT,
+        ..Default::default()
+    };
+    Ok(pandoc::markup(input, &assets, &variables, "{}")?.open)
+}
+
+/// Fails unless the input file can be read.
+fn readable(input: &Path) -> Result<(), Error> {
+    fs::File::open(input).map_err(|source| Error::Read {
+        path: input.into(),
+        source,
+    })?;
+    Ok(())
 }
 
 /// Copies the finished PDF from the temporary directory to `output`, making
