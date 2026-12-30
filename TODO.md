@@ -5,8 +5,6 @@
 Each step below is one change. The parity check compares the PDFs of each
 step with those of the existing pipeline, outside this repository.
 
-- Give the template the author, if one is given, and the Git revision of
-  the draft.
 - Report the state of a document on stderr, and add `--check`.
 - Fill in placeholders with `--fill` and `--set`.
 - Sign for the party that `--sign` names, on the date that `--date` gives:

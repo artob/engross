@@ -25,6 +25,10 @@ struct Options {
     #[clap(short, long)]
     output: Option<Utf8PathBuf>,
 
+    /// The author of the document, for the PDF's metadata [default: none].
+    #[clap(long, value_name = "NAME", env = "ENGROSS_AUTHOR")]
+    author: Option<String>,
+
     /// The font to set the document in [default: Times New Roman, or else
     /// the bundled Liberation Serif].
     #[clap(long, value_name = "NAME", env = "ENGROSS_FONT")]
@@ -115,6 +119,7 @@ pub fn run() -> Result<(), ProgramError> {
         .unwrap_or_else(|| input.with_extension("pdf"));
 
     let mut engross = engross::Options::default();
+    engross.author = given(options.author);
     engross.font = given(options.font);
 
     let report = engross::typeset(input.as_std_path(), output.as_std_path(), &engross)?;

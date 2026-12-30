@@ -9,6 +9,7 @@
 mod assets;
 mod error;
 mod font;
+mod git;
 mod pandoc;
 mod program;
 mod typst;
@@ -24,6 +25,9 @@ use tracing::info;
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct Options {
+    /// The author of the document, for the PDF's metadata. A PDF names no
+    /// author unless one is given.
+    pub author: Option<String>,
     /// The font to set the document in. If it's none, the document is set
     /// in [`DEFAULT_FONT`] where the system has it, or else in the bundled
     /// Liberation Serif, which is as wide, letter for letter.
@@ -65,10 +69,11 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
     let font = font::choose(options.font.as_deref())?;
 
     info!("Converting `{}` with Pandoc...", input.display());
+    let revision = git::revision(input);
     let variables = pandoc::Variables {
-        author: None,
+        author: options.author.as_deref(),
         font: &font.name,
-        revision: None,
+        revision: Some(&revision),
     };
     let markup = pandoc::markup(input, &assets, &variables, "{}")?;
     let mut log = markup.log;
