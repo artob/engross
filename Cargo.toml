@@ -17,7 +17,7 @@ categories = ["command-line-utilities", "template-engine", "text-processing"]
 publish = true
 
 [features]
-default = ["all", "std"]
+default = ["all", "cli", "std"]
 all = []
 cli = [
     "std",

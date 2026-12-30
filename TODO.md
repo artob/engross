@@ -5,8 +5,6 @@
 Each step below is one change. The parity check compares the PDFs of each
 step with those of the existing pipeline, outside this repository.
 
-- Make `cli` a default feature, so that `cargo build` and `cargo install`
-  build the binary.
 - Add the library target, and move everything but the command-line
   handling into it, so that `src/main.rs` is a thin wrapper. The steps
   after this one put their code in the library.
