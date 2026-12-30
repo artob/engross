@@ -5,10 +5,6 @@
 Each step below is one change. The parity check compares the PDFs of each
 step with those of the existing pipeline, outside this repository.
 
-- Sign for the party that `--sign` names, on the date that `--date` gives:
-  find where they sign, draw their signature on a page of its own with
-  `typst`, and lay it over the PDF with `qpdf`. Nothing is signed while a
-  placeholder is open.
 - Attach the PDFs that the front matter names, after the document's own
   pages, with `qpdf`.
 - Check every option against the existing pipeline, then release 0.1.0.

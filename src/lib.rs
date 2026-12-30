@@ -12,11 +12,15 @@ mod font;
 mod git;
 mod pandoc;
 mod program;
+mod qpdf;
+mod sign;
 mod typst;
 mod values;
 
 pub use error::*;
 pub use font::DEFAULT_FONT;
+pub use jiff::civil::Date;
+pub use sign::Signing;
 pub use values::Values;
 
 use assets::{Assets, BUNDLED_FONT};
@@ -36,6 +40,13 @@ pub struct Options {
     pub font: Option<String>,
     /// The values to fill in placeholders with.
     pub values: Values,
+    /// The party to sign the document for, offline: each signature block
+    /// whose "Signature:" is a placeholder and whose "Name:" is this name.
+    /// Nothing is signed while a placeholder is open.
+    pub signer: Option<String>,
+    /// The date of signing. If it's none, it's today's, in the local time
+    /// zone (as `TZ` or the system gives it).
+    pub date: Option<Date>,
 }
 
 /// What engross reports about a document that it has typeset.
@@ -47,6 +58,8 @@ pub struct Report {
     /// The kinds of the fields to sign with a signing service, in document
     /// order: `signature`, `initials`, `name`, or `date`.
     pub fields: Vec<String>,
+    /// What came of signing the document, if a signer was given.
+    pub signing: Option<Signing>,
     /// What engross warns about, such as a font that it couldn't find.
     pub warnings: Vec<String>,
     /// What the programs that engross ran wrote to stderr, as they wrote
@@ -64,6 +77,9 @@ impl fmt::Display for Report {
         }
         if !self.fields.is_empty() {
             write!(f, ", {} to sign", self.fields.len())?;
+        }
+        if let Some(signing) = &self.signing {
+            write!(f, ", {signing}")?;
         }
         Ok(())
     }
@@ -99,10 +115,29 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
     let pdf = assets.dir().join("document.pdf");
     log.extend(typst::compile(&markup.text, &fonts, &pdf)?);
 
+    let signing = match &options.signer {
+        None => None,
+        Some(_) if !markup.open.is_empty() => Some(Signing::Draft),
+        Some(name) => {
+            info!("Signing `{}` for {name}...", output.display());
+            let date = options.date.unwrap_or_else(today);
+            Some(sign::sign(
+                &markup.text,
+                &fonts,
+                &assets,
+                &pdf,
+                name,
+                date,
+                &font.name,
+            )?)
+        },
+    };
+
     write(&pdf, output)?;
     Ok(Report {
         open: markup.open,
         fields: markup.fields,
+        signing,
         warnings: font.warning.into_iter().collect(),
         log,
     })
@@ -124,6 +159,11 @@ pub fn check(input: &Path, options: &Options) -> Result<Vec<String>, Error> {
     };
     let values = options.values.to_json();
     Ok(pandoc::markup(input, &assets, &variables, &values)?.open)
+}
+
+/// Returns today's date, in the local time zone.
+fn today() -> Date {
+    jiff::ZonedDateTime::now().date()
 }
 
 /// Fails unless the input file can be read.

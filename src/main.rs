@@ -40,6 +40,15 @@ struct Options {
     #[clap(long, value_name = "NAME=VALUE", value_parser = setting)]
     set: Vec<(String, String)>,
 
+    /// Sign the document for this party, as the "Name:" of its signature
+    /// block gives it.
+    #[clap(long, value_name = "NAME", conflicts_with = "check")]
+    sign: Option<String>,
+
+    /// The date of signing [default: today, in the local time zone].
+    #[clap(long, value_name = "YYYY-MM-DD", env = "ENGROSS_DATE", value_parser = date)]
+    date: Option<engross::Date>,
+
     /// The author of the document, for the PDF's metadata [default: none].
     #[clap(long, value_name = "NAME", env = "ENGROSS_AUTHOR")]
     author: Option<String>,
@@ -144,6 +153,8 @@ pub fn run() -> Result<(), ProgramError> {
     for (name, value) in &options.set {
         engross.values.insert(name, value.as_str());
     }
+    engross.signer = given(options.sign);
+    engross.date = options.date;
 
     // List the open placeholders, if requested:
     if options.check {
@@ -181,6 +192,15 @@ fn setting(text: &str) -> Result<(String, String), String> {
         Some((name, value)) if !name.trim().is_empty() => Ok((name.into(), value.into())),
         _ => Err("expected NAME=VALUE, such as \"date of signing=December 31, 2026\"".into()),
     }
+}
+
+/// Parses a `YYYY-MM-DD` date of `--date`.
+fn date(text: &str) -> Result<engross::Date, String> {
+    let error = || "expected a date as YYYY-MM-DD, such as 2026-12-31".to_string();
+    if text.len() != 10 {
+        return Err(error());
+    }
+    text.parse().map_err(|_| error())
 }
 
 /// Returns an option's value, unless it's blank.

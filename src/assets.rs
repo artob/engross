@@ -76,6 +76,11 @@ impl Assets {
         self.dir().join("document.typ")
     }
 
+    /// The Typst file that draws a signature.
+    pub(crate) fn signature(&self) -> PathBuf {
+        self.dir().join("signature.typ")
+    }
+
     /// The directory of the bundled fonts.
     pub(crate) fn fonts(&self) -> PathBuf {
         self.dir().join("fonts")
