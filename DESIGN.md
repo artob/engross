@@ -9,8 +9,8 @@
   one PDF for each row of a table, is for a script around it to make.
 - Milestone 0.1.0 reproduces the existing pipeline for a single document:
   for the same input, engross writes the same PDF as the existing pipeline
-  does, byte for byte where possible (see "Reproducibility"). To that end,
-  0.1.0 spawns the same programs, with the same arguments and inputs.
+  does, byte for byte (see "Reproducibility"). To that end, 0.1.0 spawns
+  the same programs, with the same arguments and inputs.
 - After 0.1.0, engross iterates from there toward a fully self-contained
   Rust implementation, incorporating Typst as a library, and so on, with
   no external programs to install. `TODO.md` has the planned steps.
@@ -23,10 +23,9 @@
 - The parity check, which compares the PDFs of engross with those of the
   existing pipeline, lives with the existing pipeline, outside this
   repository.
-- Engross spawns qpdf as the existing pipeline does. So a PDF that qpdf
-  writes, such as one that is signed or has attachments, is compared
-  without the second element of its `/ID` (see "Reproducibility"). Every
-  other PDF matches byte for byte.
+- Engross and the existing pipeline both have qpdf write each PDF with
+  `--deterministic-id`, so that every PDF matches byte for byte, signed
+  and with attachments too (see "Reproducibility").
 
 ## Command-line interface
 
@@ -91,9 +90,12 @@ by building synthetic drafts twice with the existing pipeline:
   Neither where the filter, the templates, and the fonts are, nor whether
   Typst reads its markup from stdin or from a file, changes a byte.
 - A PDF that qpdf writes differs from run to run in the second element of
-  its trailer's `/ID`, which qpdf makes anew each time. Nothing else
-  differs. With qpdf's `--deterministic-id`, it's the same from run to
-  run.
+  its trailer's `/ID`, which qpdf makes anew each time, from the time.
+  Nothing else differs. With qpdf's `--deterministic-id`, which derives
+  the ID from the PDF's content, it's the same from run to run.
+- So engross passes `--deterministic-id` each time that qpdf writes a PDF,
+  as the existing pipeline now does too, and its builds are reproducible:
+  the same inputs give the same PDF, byte for byte, each time.
 - `--fill` reads YAML 1.2, in which an unquoted `yes`, `no`, `on`, or
   `off` is text, not a boolean as in YAML 1.1.
 - An unquoted whole number in `--fill` is filled in as a decimal, `8800`
