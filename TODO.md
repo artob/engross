@@ -5,7 +5,6 @@
 Each step below is one change. The parity check compares the PDFs of each
 step with those of the existing pipeline, outside this repository.
 
-- Fill in placeholders with `--fill` and `--set`.
 - Sign for the party that `--sign` names, on the date that `--date` gives:
   find where they sign, draw their signature on a page of its own with
   `typst`, and lay it over the PDF with `qpdf`. Nothing is signed while a
@@ -19,6 +18,8 @@ step with those of the existing pipeline, outside this repository.
 The order is a proposal. Each step keeps the output the same as before it
 where it can, and the parity check says where it can't.
 
+- Fill in an unquoted whole number from `--fill` as it's written, not as
+  a decimal (`8800`, not `8800.0`).
 - Use Typst as a library, at a fixed version, in place of the `typst`
   program.
 - Parse the Markdown and write the Typst markup in Rust, in place of Pandoc

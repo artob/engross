@@ -15,6 +15,11 @@ pub enum Error {
     #[error("cannot read `{}`: {source}", path.display())]
     Read { path: PathBuf, source: io::Error },
 
+    /// The file of placeholder values isn't a mapping of placeholders to
+    /// values.
+    #[error("cannot read the placeholder values in `{}`: {message}", path.display())]
+    Values { path: PathBuf, message: String },
+
     /// The output file can't be written.
     #[error("cannot write `{}`: {source}", path.display())]
     Write { path: PathBuf, source: io::Error },

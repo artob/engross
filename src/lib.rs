@@ -13,9 +13,11 @@ mod git;
 mod pandoc;
 mod program;
 mod typst;
+mod values;
 
 pub use error::*;
 pub use font::DEFAULT_FONT;
+pub use values::Values;
 
 use assets::{Assets, BUNDLED_FONT};
 use std::{fmt, fs, path::Path};
@@ -32,6 +34,8 @@ pub struct Options {
     /// in [`DEFAULT_FONT`] where the system has it, or else in the bundled
     /// Liberation Serif, which is as wide, letter for letter.
     pub font: Option<String>,
+    /// The values to fill in placeholders with.
+    pub values: Values,
 }
 
 /// What engross reports about a document that it has typeset.
@@ -87,7 +91,7 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
         font: &font.name,
         revision: Some(&revision),
     };
-    let markup = pandoc::markup(input, &assets, &variables, "{}")?;
+    let markup = pandoc::markup(input, &assets, &variables, &options.values.to_json())?;
     let mut log = markup.log;
 
     info!("Compiling `{}` with Typst...", output.display());
@@ -111,14 +115,15 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
 ///
 /// Returns an error if the input can't be read, or if Pandoc is missing or
 /// fails, as it does for a field marker that isn't known.
-pub fn check(input: &Path, _options: &Options) -> Result<Vec<String>, Error> {
+pub fn check(input: &Path, options: &Options) -> Result<Vec<String>, Error> {
     readable(input)?;
     let assets = Assets::write().map_err(Error::Temporary)?;
     let variables = pandoc::Variables {
         font: BUNDLED_FONT,
         ..Default::default()
     };
-    Ok(pandoc::markup(input, &assets, &variables, "{}")?.open)
+    let values = options.values.to_json();
+    Ok(pandoc::markup(input, &assets, &variables, &values)?.open)
 }
 
 /// Fails unless the input file can be read.

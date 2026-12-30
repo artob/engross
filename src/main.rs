@@ -30,6 +30,16 @@ struct Options {
     #[clap(long, conflicts_with = "output")]
     check: bool,
 
+    /// A YAML file of values to fill in placeholders with, such as
+    /// `date of signing: December 31, 2026`.
+    #[clap(long, value_name = "FILE", env = "ENGROSS_FILL")]
+    fill: Option<Utf8PathBuf>,
+
+    /// A value to fill in a placeholder with, over any that --fill gives,
+    /// such as `--set "date of signing=December 31, 2026"`.
+    #[clap(long, value_name = "NAME=VALUE", value_parser = setting)]
+    set: Vec<(String, String)>,
+
     /// The author of the document, for the PDF's metadata [default: none].
     #[clap(long, value_name = "NAME", env = "ENGROSS_AUTHOR")]
     author: Option<String>,
@@ -59,6 +69,7 @@ impl From<&ProgramError> for SysexitsError {
             ProgramError::Engross(error) => match error {
                 OutputIsInput(_) => EX_USAGE,
                 Read { source, .. } => source.into(),
+                Values { .. } => EX_DATAERR,
                 Write { .. } => EX_CANTCREAT,
                 Temporary(_) => EX_IOERR,
                 NotInstalled(_) => EX_UNAVAILABLE,
@@ -127,6 +138,12 @@ pub fn run() -> Result<(), ProgramError> {
     let mut engross = engross::Options::default();
     engross.author = given(options.author);
     engross.font = given(options.font);
+    if let Some(fill) = options.fill.filter(|path| !path.as_str().trim().is_empty()) {
+        engross.values = engross::Values::from_yaml_file(fill.as_std_path())?;
+    }
+    for (name, value) in &options.set {
+        engross.values.insert(name, value.as_str());
+    }
 
     // List the open placeholders, if requested:
     if options.check {
@@ -156,6 +173,14 @@ pub fn run() -> Result<(), ProgramError> {
     }
     eprintln!("{output}: {report}");
     Ok(())
+}
+
+/// Parses a `NAME=VALUE` setting of `--set`.
+fn setting(text: &str) -> Result<(String, String), String> {
+    match text.split_once('=') {
+        Some((name, value)) if !name.trim().is_empty() => Ok((name.into(), value.into())),
+        _ => Err("expected NAME=VALUE, such as \"date of signing=December 31, 2026\"".into()),
+    }
 }
 
 /// Returns an option's value, unless it's blank.

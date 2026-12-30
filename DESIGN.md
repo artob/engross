@@ -85,6 +85,12 @@ by building synthetic drafts twice with the existing pipeline:
   its trailer's `/ID`, which qpdf makes anew each time. Nothing else
   differs. With qpdf's `--deterministic-id`, it's the same from run to
   run.
+- `--fill` reads YAML 1.2, in which an unquoted `yes`, `no`, `on`, or
+  `off` is text, not a boolean as in YAML 1.1.
+- An unquoted whole number in `--fill` is filled in as a decimal, `8800`
+  as `8800.0`, since the filter gets numbers as decimals. 0.1.0 keeps
+  this, to give the same PDFs; a value can be quoted, or given with
+  `--set`, which gives text.
 - Besides its input, a PDF depends on the versions of the programs, on the
   fonts installed on the system, and on anything else that goes into it,
   such as a Git revision or the date of signing. A comparison has to hold
