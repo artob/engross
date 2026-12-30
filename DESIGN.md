@@ -33,8 +33,24 @@
 - The synopsis is `engross contract.md [-o contract.pdf]`.
 - The CLI follows the conventions of [readmer]'s `rust/` directory: Clap and
   Clientele, Clientele's standard flags, and sysexits exit statuses.
-- Options such as the author can also be given in environment variables.
-- A PDF names no author unless one is given.
+- The options:
+  - `--fill FILE`: placeholder values, from a YAML file.
+  - `--set NAME=VALUE`, which repeats: one placeholder value, over any that
+    `--fill` gives, so that a script that makes a batch can give each
+    document its own values without writing a file for each.
+  - `--sign NAME`: sign for that party. `--date YYYY-MM-DD`: the date of
+    signing, which is otherwise today's, in the local time zone (as `TZ`
+    or the system gives it).
+  - `--author NAME` and `--font NAME`. A PDF names no author unless one is
+    given.
+  - `--check`: list the open placeholders without writing a PDF, and exit
+    with 65 (`EX_DATAERR`) if any is open.
+- `ENGROSS_FILL`, `ENGROSS_DATE`, `ENGROSS_AUTHOR`, and `ENGROSS_FONT` give
+  the options of the same names. Signing and `--check` have no variables:
+  engross loads `.env`, so a variable left there would sign every PDF made
+  in that directory.
+- Each run reports the document's state on stderr, in one line, such as
+  `contract.pdf: draft, 3 open, 2 to sign`.
 
 ## Crate
 
@@ -67,15 +83,5 @@ by building synthetic drafts twice with the existing pipeline:
   fonts installed on the system, and on anything else that goes into it,
   such as a Git revision or the date of signing. A comparison has to hold
   all of these the same.
-
-## Open questions
-
-1. The options for the inputs besides the Markdown file and the output,
-   and the names of their environment variables: placeholder values from
-   a YAML file; signing for a named party, on a given date; the author;
-   the font; and listing what is still open. A script that makes a batch
-   has to be able to give each document its own placeholder values. A
-   proposal: `--fill`, `--sign`, `--date`, `--author`, `--font`, and
-   `--check`, with `ENGROSS_AUTHOR` and the like as the variables.
 
 [readmer]: https://github.com/artob/readmer
