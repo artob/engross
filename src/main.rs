@@ -24,6 +24,11 @@ struct Options {
     /// The PDF file to write [default: the input file with a .pdf extension].
     #[clap(short, long)]
     output: Option<Utf8PathBuf>,
+
+    /// The font to set the document in [default: Times New Roman, or else
+    /// the bundled Liberation Serif].
+    #[clap(long, value_name = "NAME", env = "ENGROSS_FONT")]
+    font: Option<String>,
 }
 
 #[derive(Debug, Error)]
@@ -109,9 +114,21 @@ pub fn run() -> Result<(), ProgramError> {
         .output
         .unwrap_or_else(|| input.with_extension("pdf"));
 
-    let report = engross::typeset(input.as_std_path(), output.as_std_path())?;
-    for warning in report.warnings {
-        eprintln!("{warning}");
+    let mut engross = engross::Options::default();
+    engross.font = given(options.font);
+
+    let report = engross::typeset(input.as_std_path(), output.as_std_path(), &engross)?;
+    let program = env!("CARGO_PKG_NAME");
+    for warning in &report.warnings {
+        eprintln!("{program}: warning: {warning}");
+    }
+    for line in &report.log {
+        eprintln!("{line}");
     }
     Ok(())
+}
+
+/// Returns an option's value, unless it's blank.
+fn given(value: Option<String>) -> Option<String> {
+    value.filter(|value| !value.trim().is_empty())
 }

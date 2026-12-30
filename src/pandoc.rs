@@ -17,7 +17,7 @@ pub(crate) struct Markup {
     /// order.
     pub(crate) fields: Vec<String>,
     /// What else Pandoc wrote to stderr.
-    pub(crate) warnings: Vec<String>,
+    pub(crate) log: Vec<String>,
 }
 
 /// The values that the template takes.
@@ -67,7 +67,7 @@ pub(crate) fn markup(
         } else if let Some(kind) = line.strip_prefix("field: ") {
             markup.fields.push(kind.into());
         } else if !line.trim().is_empty() {
-            markup.warnings.push(line.into());
+            markup.log.push(line.into());
         }
     }
     Ok(markup)

@@ -8,15 +8,27 @@
 
 mod assets;
 mod error;
+mod font;
 mod pandoc;
 mod program;
 mod typst;
 
 pub use error::*;
+pub use font::DEFAULT_FONT;
 
-use assets::{Assets, BUNDLED_FONT};
+use assets::Assets;
 use std::{fs, path::Path};
 use tracing::info;
+
+/// How to typeset a document.
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
+pub struct Options {
+    /// The font to set the document in. If it's none, the document is set
+    /// in [`DEFAULT_FONT`] where the system has it, or else in the bundled
+    /// Liberation Serif, which is as wide, letter for letter.
+    pub font: Option<String>,
+}
 
 /// What engross reports about a document that it has typeset.
 #[derive(Clone, Debug, Default)]
@@ -27,8 +39,11 @@ pub struct Report {
     /// The kinds of the fields to sign with a signing service, in document
     /// order: `signature`, `initials`, `name`, or `date`.
     pub fields: Vec<String>,
-    /// What the programs that engross ran warned about, as they wrote it.
+    /// What engross warns about, such as a font that it couldn't find.
     pub warnings: Vec<String>,
+    /// What the programs that engross ran wrote to stderr, as they wrote
+    /// it, such as their warnings.
+    pub log: Vec<String>,
 }
 
 /// Typesets the Markdown file `input` as the PDF file `output`.
@@ -38,7 +53,7 @@ pub struct Report {
 /// Returns an error if the output would overwrite the input, if the input
 /// can't be read or the output written, or if a program that engross runs
 /// is missing or fails.
-pub fn typeset(input: &Path, output: &Path) -> Result<Report, Error> {
+pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report, Error> {
     if output == input {
         return Err(Error::OutputIsInput(output.into()));
     }
@@ -47,26 +62,28 @@ pub fn typeset(input: &Path, output: &Path) -> Result<Report, Error> {
         source,
     })?;
     let assets = Assets::write().map_err(Error::Temporary)?;
+    let font = font::choose(options.font.as_deref())?;
 
     info!("Converting `{}` with Pandoc...", input.display());
     let variables = pandoc::Variables {
         author: None,
-        font: BUNDLED_FONT,
+        font: &font.name,
         revision: None,
     };
     let markup = pandoc::markup(input, &assets, &variables, "{}")?;
-    let mut warnings = markup.warnings;
+    let mut log = markup.log;
 
     info!("Compiling `{}` with Typst...", output.display());
-    let fonts = typst::font_options(&assets, false);
+    let fonts = typst::font_options(&assets, font.system);
     let pdf = assets.dir().join("document.pdf");
-    warnings.extend(typst::compile(&markup.text, &fonts, &pdf)?);
+    log.extend(typst::compile(&markup.text, &fonts, &pdf)?);
 
     write(&pdf, output)?;
     Ok(Report {
         open: markup.open,
         fields: markup.fields,
-        warnings,
+        warnings: font.warning.into_iter().collect(),
+        log,
     })
 }
 

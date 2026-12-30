@@ -5,8 +5,6 @@
 Each step below is one change. The parity check compares the PDFs of each
 step with those of the existing pipeline, outside this repository.
 
-- Choose the font: the one given, or else the template's own where the
-  system has it, or else the bundled one, with a warning.
 - Give the template the author, if one is given, and the Git revision of
   the draft.
 - Report the state of a document on stderr, and add `--check`.

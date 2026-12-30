@@ -21,6 +21,7 @@ default = ["all", "cli", "std"]
 all = []
 cli = [
     "std",
+    "dep:clap",
     "dep:clientele",
     "clientele/argfile",
     "clientele/clap",
@@ -34,6 +35,7 @@ std = []
 unstable = []
 
 [dependencies]
+clap = { version = "4.5", default-features = false, features = ["env"], optional = true }
 clientele = { version = "0.5", default-features = false, features = ["camino"], optional = true }
 tempfile = "3"
 thiserror = { version = "2", default-features = false }
