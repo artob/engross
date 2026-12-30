@@ -77,7 +77,10 @@
   the name of the environment variable that passes placeholder values to
   the filter (`ENGROSS_FILTER_VALUES`). The PDFs are the same.
 - The fonts, Liberation Serif and La Belle Aurore, are under the SIL Open
-  Font License 1.1 (`assets/fonts/OFL-*.txt`).
+  Font License 1.1 (`assets/fonts/OFL-*.txt`), and `CREDITS.md` credits
+  them. They leave engross's own license, the Unlicense, as it is: they're
+  assets that the binary carries, and a document can be set in another
+  font altogether.
 
 ## Reproducibility
 
