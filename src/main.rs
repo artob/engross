@@ -8,7 +8,6 @@ use clientele::{
 };
 use std::io::{self, Write};
 use thiserror::Error;
-use tracing::info;
 
 /// Engross converts Markdown into legal PDFs.
 #[derive(Debug, Parser)]
@@ -29,11 +28,8 @@ struct Options {
 
 #[derive(Debug, Error)]
 pub enum ProgramError {
-    #[error("the output file would overwrite the input file: `{0}`")]
-    OutputIsInput(Utf8PathBuf),
-
-    #[error("cannot write `{0}`: PDF rendering is not implemented yet")]
-    Unimplemented(Utf8PathBuf),
+    #[error(transparent)]
+    Engross(#[from] engross::Error),
 
     #[error(transparent)]
     Io(#[from] io::Error),
@@ -41,11 +37,15 @@ pub enum ProgramError {
 
 impl From<&ProgramError> for SysexitsError {
     fn from(error: &ProgramError) -> Self {
-        use ProgramError::*;
+        use engross::Error::*;
         match error {
-            OutputIsInput(_) => EX_USAGE,
-            Unimplemented(_) => EX_UNAVAILABLE,
-            Io(error) => error.into(),
+            ProgramError::Engross(error) => match error {
+                OutputIsInput(_) => EX_USAGE,
+                Read { source, .. } => source.into(),
+                Unimplemented(_) => EX_UNAVAILABLE,
+                _ => EX_SOFTWARE,
+            },
+            ProgramError::Io(error) => error.into(),
         }
     }
 }
@@ -71,8 +71,6 @@ pub fn main() -> SysexitsError {
 /// Returns errors for conflicting paths, an unreadable input, or a failed
 /// conversion.
 pub fn run() -> Result<(), ProgramError> {
-    use ProgramError::*;
-
     // Load environment variables from `.env`:
     clientele::dotenv().ok();
 
@@ -106,14 +104,7 @@ pub fn run() -> Result<(), ProgramError> {
     let output = options
         .output
         .unwrap_or_else(|| input.with_extension("pdf"));
-    if output == input {
-        return Err(OutputIsInput(output));
-    }
 
-    info!("Reading `{input}`...");
-    let _markdown = std::fs::read_to_string(&input)
-        .map_err(|error| io::Error::new(error.kind(), format!("cannot read `{input}`: {error}")))?;
-
-    // TODO: render the Markdown input into the PDF output.
-    Err(Unimplemented(output))
+    engross::typeset(input.as_std_path(), output.as_std_path())?;
+    Ok(())
 }

@@ -21,6 +21,7 @@ default = ["all", "cli", "std"]
 all = []
 cli = [
     "std",
+    "dep:clientele",
     "clientele/argfile",
     "clientele/clap",
     "clientele/color",
@@ -33,7 +34,7 @@ std = []
 unstable = []
 
 [dependencies]
-clientele = { version = "0.5", default-features = false, features = ["camino"] }
+clientele = { version = "0.5", default-features = false, features = ["camino"], optional = true }
 thiserror = { version = "2", default-features = false }
 tracing = { version = "0.1", default-features = false }
 
