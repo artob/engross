@@ -52,6 +52,12 @@
 - Each run reports the document's state on stderr, in one line, such as
   `contract.pdf: draft, 3 open, 2 to sign`.
 
+## Attachments
+
+- A path in a draft's `attach:` front matter is relative to the draft's
+  directory, as a link in Markdown is, so that a draft attaches the same
+  file wherever engross runs.
+
 ## Crate
 
 - The crate has a library target as well as the binary. Most of the code

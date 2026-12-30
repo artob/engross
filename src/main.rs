@@ -79,6 +79,8 @@ impl From<&ProgramError> for SysexitsError {
                 OutputIsInput(_) => EX_USAGE,
                 Read { source, .. } => source.into(),
                 Values { .. } => EX_DATAERR,
+                FrontMatter { .. } => EX_DATAERR,
+                AttachmentNotFound { .. } => EX_NOINPUT,
                 Write { .. } => EX_CANTCREAT,
                 Temporary(_) => EX_IOERR,
                 NotInstalled(_) => EX_UNAVAILABLE,

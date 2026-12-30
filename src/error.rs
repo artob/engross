@@ -20,6 +20,14 @@ pub enum Error {
     #[error("cannot read the placeholder values in `{}`: {message}", path.display())]
     Values { path: PathBuf, message: String },
 
+    /// The front matter of the input file isn't YAML.
+    #[error("cannot read the front matter of `{}`: {message}", path.display())]
+    FrontMatter { path: PathBuf, message: String },
+
+    /// A PDF that the front matter of the input file attaches isn't there.
+    #[error("`{}` attaches `{file}`, which isn't found", path.display())]
+    AttachmentNotFound { path: PathBuf, file: String },
+
     /// The output file can't be written.
     #[error("cannot write `{}`: {source}", path.display())]
     Write { path: PathBuf, source: io::Error },

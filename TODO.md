@@ -5,8 +5,6 @@
 Each step below is one change. The parity check compares the PDFs of each
 step with those of the existing pipeline, outside this repository.
 
-- Attach the PDFs that the front matter names, after the document's own
-  pages, with `qpdf`.
 - Check every option against the existing pipeline, then release 0.1.0.
 
 ## After 0.1.0

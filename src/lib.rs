@@ -7,6 +7,7 @@
 //! program is a thin wrapper around this library.
 
 mod assets;
+mod attach;
 mod error;
 mod font;
 mod git;
@@ -60,6 +61,9 @@ pub struct Report {
     pub fields: Vec<String>,
     /// What came of signing the document, if a signer was given.
     pub signing: Option<Signing>,
+    /// How many pages of other PDFs were attached, if the front matter of
+    /// the document attaches any.
+    pub attached: Option<usize>,
     /// What engross warns about, such as a font that it couldn't find.
     pub warnings: Vec<String>,
     /// What the programs that engross ran wrote to stderr, as they wrote
@@ -81,11 +85,18 @@ impl fmt::Display for Report {
         if let Some(signing) = &self.signing {
             write!(f, ", {signing}")?;
         }
+        match self.attached {
+            None => {},
+            Some(1) => write!(f, ", 1 page attached")?,
+            Some(count) => write!(f, ", {count} pages attached")?,
+        }
         Ok(())
     }
 }
 
-/// Typesets the Markdown file `input` as the PDF file `output`.
+/// Typesets the Markdown file `input` as the PDF file `output`, signs it
+/// if a signer is given, and attaches the PDFs that its front matter names
+/// after its own pages, the last of all.
 ///
 /// # Errors
 ///
@@ -97,6 +108,7 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
         return Err(Error::OutputIsInput(output.into()));
     }
     readable(input)?;
+    let attachments = attach::attachments(input)?;
     let assets = Assets::write().map_err(Error::Temporary)?;
     let font = font::choose(options.font.as_deref())?;
 
@@ -133,11 +145,23 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
         },
     };
 
+    let attached = if attachments.is_empty() {
+        None
+    } else {
+        info!(
+            "Attaching {} PDFs to `{}`...",
+            attachments.len(),
+            output.display()
+        );
+        Some(attach::attach(&pdf, &attachments, &assets)?)
+    };
+
     write(&pdf, output)?;
     Ok(Report {
         open: markup.open,
         fields: markup.fields,
         signing,
+        attached,
         warnings: font.warning.into_iter().collect(),
         log,
     })

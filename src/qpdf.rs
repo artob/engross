@@ -1,6 +1,7 @@
 // This is free and unencumbered software released into the public domain.
 
-//! Lays PDFs over each other, with qpdf.
+//! Lays PDFs over each other, and takes them apart and joins them, with
+//! qpdf.
 
 use crate::{Error, program};
 use std::{path::Path, process::Command};
@@ -27,6 +28,56 @@ pub(crate) fn overlay(pdf: &Path, overlay: &Path, output: &Path) -> Result<(), E
             .arg(pdf)
             .arg("--overlay")
             .arg(overlay)
+            .arg("--")
+            .arg(output),
+        None,
+    )?;
+    Ok(())
+}
+
+/// Writes the pages `pages` of `pdf` (a range of qpdf's, such as `1-11`)
+/// as the QDF file `output`: qpdf's plain form of a PDF, with one content
+/// stream for each page, to edit as text and repair with [`fix_qdf`].
+pub(crate) fn qdf(pdf: &Path, pages: &str, output: &Path) -> Result<(), Error> {
+    program::run(
+        "qpdf",
+        Command::new("qpdf")
+            .args([
+                "--qdf",
+                "--object-streams=disable",
+                "--coalesce-contents",
+                "--warning-exit-0",
+            ])
+            .arg(pdf)
+            .args(["--pages", ".", pages, "--"])
+            .arg(output),
+        None,
+    )?;
+    Ok(())
+}
+
+/// Returns the QDF file `qdf` repaired, after edits that changed the
+/// lengths of its streams.
+pub(crate) fn fix_qdf(qdf: &Path) -> Result<Vec<u8>, Error> {
+    Ok(program::run("fix-qdf", Command::new("fix-qdf").arg(qdf), None)?.stdout)
+}
+
+/// Writes the PDF file `pdf` out again, as the PDF file `output`, as from
+/// a QDF file to an ordinary PDF.
+pub(crate) fn rewrite(pdf: &Path, output: &Path) -> Result<(), Error> {
+    program::run("qpdf", Command::new("qpdf").arg(pdf).arg(output), None)?;
+    Ok(())
+}
+
+/// Writes the pages of `pdf` and then those of each of `others`, in order,
+/// as the PDF file `output`.
+pub(crate) fn join(pdf: &Path, others: &[std::path::PathBuf], output: &Path) -> Result<(), Error> {
+    program::run(
+        "qpdf",
+        Command::new("qpdf")
+            .arg(pdf)
+            .args(["--pages", "."])
+            .args(others)
             .arg("--")
             .arg(output),
         None,
