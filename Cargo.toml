@@ -1,0 +1,29 @@
+# See: https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[package]
+name = "engross"
+version = "0.0.0"
+authors = ["Arto Bendiken"]
+edition = "2024"
+rust-version = "1.100"
+description = "Convert Markdown into legal PDFs (akin to Stripe Atlas paperwork)."
+#documentation = "https://docs.rs/engross"
+readme = false
+#homepage = "https://github.com/artob/engross"
+repository = "https://github.com/artob/engross"
+license = "Unlicense"
+keywords = ["markdown"]
+categories = ["command-line-utilities", "template-engine", "text-processing"]
+publish = true
+
+[features]
+default = ["all", "std"]
+all = []
+cli = ["std"]
+std = []
+unstable = []
+
+[[bin]]
+name = "engross"
+path = "src/main.rs"
+required-features = ["cli"]
