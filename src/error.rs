@@ -15,7 +15,26 @@ pub enum Error {
     #[error("cannot read `{}`: {source}", path.display())]
     Read { path: PathBuf, source: io::Error },
 
-    /// The conversion isn't implemented yet.
-    #[error("cannot write `{}`: PDF rendering is not implemented yet", .0.display())]
-    Unimplemented(PathBuf),
+    /// The output file can't be written.
+    #[error("cannot write `{}`: {source}", path.display())]
+    Write { path: PathBuf, source: io::Error },
+
+    /// The temporary files can't be written.
+    #[error("cannot write the temporary files: {0}")]
+    Temporary(io::Error),
+
+    /// A program that engross runs isn't installed.
+    #[error("cannot find `{0}`, which engross needs installed")]
+    NotInstalled(&'static str),
+
+    /// A program that engross runs can't be run.
+    #[error("cannot run `{program}`: {source}")]
+    Run {
+        program: &'static str,
+        source: io::Error,
+    },
+
+    /// A program that engross runs failed, and wrote this to stderr.
+    #[error("`{program}` failed:\n{log}")]
+    Failed { program: &'static str, log: String },
 }

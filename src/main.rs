@@ -42,7 +42,11 @@ impl From<&ProgramError> for SysexitsError {
             ProgramError::Engross(error) => match error {
                 OutputIsInput(_) => EX_USAGE,
                 Read { source, .. } => source.into(),
-                Unimplemented(_) => EX_UNAVAILABLE,
+                Write { .. } => EX_CANTCREAT,
+                Temporary(_) => EX_IOERR,
+                NotInstalled(_) => EX_UNAVAILABLE,
+                Run { .. } => EX_OSERR,
+                Failed { .. } => EX_DATAERR,
                 _ => EX_SOFTWARE,
             },
             ProgramError::Io(error) => error.into(),
@@ -105,6 +109,9 @@ pub fn run() -> Result<(), ProgramError> {
         .output
         .unwrap_or_else(|| input.with_extension("pdf"));
 
-    engross::typeset(input.as_std_path(), output.as_std_path())?;
+    let report = engross::typeset(input.as_std_path(), output.as_std_path())?;
+    for warning in report.warnings {
+        eprintln!("{warning}");
+    }
     Ok(())
 }
