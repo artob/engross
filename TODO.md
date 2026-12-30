@@ -5,12 +5,10 @@
 Each step below is one change. The parity check compares the PDFs of each
 step with those of the existing pipeline, outside this repository.
 
-- Bring in the Lua filter, the Typst templates, and the fonts, with the
-  fonts' licenses. Build them into the binary, and write them to a
-  temporary directory for the programs to read.
-- Typeset a draft: spawn `pandoc` with the filter and the template, then
-  `typst compile` on its output. This writes the first PDF, in place of
-  the `Unimplemented` error.
+- Typeset a draft: build the assets into the binary, write them to a
+  temporary directory, spawn `pandoc` with the filter and the template,
+  then `typst compile` on its output. This writes the first PDF, in place
+  of the `Unimplemented` error.
 - Choose the font: the one given, or else the template's own where the
   system has it, or else the bundled one, with a warning.
 - Give the template the author, if one is given, and the Git revision of

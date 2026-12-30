@@ -64,8 +64,14 @@
 ## Assets
 
 - Engross carries its own copies of the Lua filter, the Typst templates,
-  and the fonts that it hands to the programs. They are built into the
-  binary, and written to a temporary directory for the programs to read.
+  and the fonts that it hands to the programs, in `assets/`. They are
+  built into the binary, and written to a temporary directory for the
+  programs to read.
+- They differ from the existing pipeline's only in their comments and in
+  the name of the environment variable that passes placeholder values to
+  the filter (`ENGROSS_FILTER_VALUES`). The PDFs are the same.
+- The fonts, Liberation Serif and La Belle Aurore, are under the SIL Open
+  Font License 1.1 (`assets/fonts/OFL-*.txt`).
 
 ## Reproducibility
 
