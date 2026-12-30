@@ -2,10 +2,10 @@
 
 ## 0.1.0: Reproduce the existing pipeline
 
-Each step below is one change. The parity check compares the PDFs of each
-step with those of the existing pipeline, outside this repository.
+Each option was checked against the existing pipeline, outside this
+repository, and gives the same PDFs, byte for byte.
 
-- Check every option against the existing pipeline, then release 0.1.0.
+- Release 0.1.0.
 
 ## After 0.1.0
 
