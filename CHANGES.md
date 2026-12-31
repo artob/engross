@@ -1,5 +1,11 @@
 # Changes
 
+## 0.0.4 (2026-12-31)
+
+Comes from crates.io too, for those who build it from its source: `cargo
+install --locked engross` installs it, and adding `--features libqpdf`
+builds qpdf into it, so that signing and attaching need no qpdf installed.
+
 ## 0.0.3 (2026-12-31)
 
 The first version that comes as a download, for macOS and Linux, on ARM
