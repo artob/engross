@@ -136,4 +136,67 @@ by building synthetic drafts twice with the existing pipeline:
   as a Git revision or the date of signing. A comparison has to hold all
   of these the same.
 
+## Evaluated crates
+
+Evaluated on 2026-12-31, for the two steps left in `TODO.md`. Which way to
+take either step is still open.
+
+### Sätteri, for the Markdown
+
+- `satteri-parser` 0.1.1 (MIT), Sätteri's parser, reads GFM (tables,
+  strikethrough, task lists, autolinks), footnotes, YAML front matter, and
+  smart punctuation into an mdast tree, with source positions. With
+  `default-features = false`, it leaves out MDX and its JavaScript crates,
+  and comes to 27 crates, itself included.
+- On the seven sample drafts, it reads the same blocks, inlines, and text
+  as Pandoc does (`gfm+smart`), as their HTML shows once its style is made
+  the same. Smart quotes differ at the edges: in `5' 10"`, Pandoc opens a
+  quote where Sätteri closes one.
+- Smart punctuation matters less than it seems: Pandoc's Typst writer gives
+  back its quotes, apostrophes, and dashes as `"`, `'`, `--`, and `---`,
+  for Typst to set; only `…` and an unmatched quote stay characters. So a
+  writer could parse without it and pass these on as written. Pandoc's
+  escaping of the rest of Typst's markup would still have to be matched.
+- Its Rust API is low-level: nodes are type bytes and encoded data in an
+  arena, read with `satteri-ast`'s codecs or `satteri-plugin-api`'s
+  visitors. The project is made for JavaScript (npm, Vite, MDX). The parser
+  first came out on 2026-12-21, and its sibling crates have had 14 to 35
+  releases since April 2026, so its API is likely to change.
+- `pulldown-cmark` and `comrak`, the established parsers, weren't
+  evaluated.
+
+### pdf-writer and hayro, for the PDFs
+
+- Both are in engross's build already: Typst writes PDFs with krilla, which
+  writes with `pdf-writer` 0.15 and embeds a PDF image's pages with
+  `hayro-write` 0.7, and `typst-svg` renders PDF images with `hayro` 0.7.
+  The latest are `pdf-writer` 0.16 and `hayro` 0.10; since `Cargo.lock`
+  keeps Typst's versions (see "Typst"), a newer one would be a second copy.
+- `pdf-writer` (MIT or Apache-2.0) only writes: it builds a new PDF object
+  by object, with the object numbers and file ID that its caller gives, so
+  its output is reproducible by construction. It can't read a PDF.
+- `hayro` (Apache-2.0 or MIT) only reads: `hayro-syntax` parses a PDF and
+  its content streams, without editing them, and `hayro` renders pages to
+  pixels. `hayro-write`, which copies a page into a new PDF, says it's
+  internal, not meant for other crates; it copies a page's content and
+  resources, recompressed, but not its annotations, such as links.
+- So doing what qpdf does in Rust would take code of engross's own over
+  both. Counting pages and finding white text in content streams are easy
+  with `hayro-syntax`; joining and overlaying PDFs mean writing them anew,
+  or appending an update, and carrying over what `hayro-write` leaves out,
+  such as Typst's links and tagging.
+- Another way leaves the PDF code to Typst, which places a PDF's page as an
+  image (`image("file.pdf", page: 2)`), embedded with `hayro-write` as
+  vectors, not pixels. The template could attach pages that way, and set
+  signatures in the same compile, instead of overlaying them. Attached
+  pages would still need their white text stripped before Typst reads
+  them, and would lose their links.
+- Either way, the PDFs stop matching the existing pipeline's once qpdf
+  goes: its way of writing a PDF, down to the order of objects and the
+  deterministic `/ID`, isn't one to reproduce. `hayro` can compare what
+  bytes no longer can. It rendered every page of the ten sample PDFs, the
+  signatures too, in under 8 ms a page at twice their size. A PDF that
+  qpdf wrote again, 69,247 bytes to 63,083, rendered the same, pixel for
+  pixel, and two different documents didn't.
+
 [readmer]: https://github.com/artob/readmer
