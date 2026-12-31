@@ -80,6 +80,7 @@ impl From<&ProgramError> for SysexitsError {
                 Read { source, .. } => source.into(),
                 Values { .. } => EX_DATAERR,
                 FrontMatter { .. } => EX_DATAERR,
+                Markers { .. } => EX_DATAERR,
                 AttachmentNotFound { .. } => EX_NOINPUT,
                 Write { .. } => EX_CANTCREAT,
                 Temporary(_) => EX_IOERR,

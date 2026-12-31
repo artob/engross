@@ -14,8 +14,8 @@
   planned as milestone 0.1.0.
 - Since then, engross iterates toward a fully self-contained Rust
   implementation, with no external programs to install, keeping the same
-  PDFs where it can. Typst is built in already (see "Typst"); `TODO.md`
-  has the planned steps.
+  PDFs where it can. Typst is built in already (see "Typst"), and the
+  Markdown is read in Rust (see "Markdown"); `TODO.md` has the step left.
 
 ## The existing pipeline
 
@@ -48,6 +48,46 @@
 - Unlike the program, engross reads none of Typst's environment variables,
   such as `TYPST_FONT_PATHS` or `SOURCE_DATE_EPOCH`, and doesn't download
   packages, which none of its templates import.
+
+## Markdown
+
+- Engross reads the Markdown with `comrak` 1.5.0 and writes the Typst
+  markup itself, in place of Pandoc and the Lua filter (`src/markdown/`).
+  It does what they did: it reads the Markdown into the elements of
+  Pandoc's AST that Pandoc's `gfm+smart` gave, runs a port of the filter,
+  step for step, over them, and writes them out as Pandoc 3.13's Typst
+  writer did, laid out by a port of the part of Pandoc's layout library
+  (`doclayout`) that the writer uses, into the template, as Pandoc filled
+  it in. The markup is the same, byte for byte, for the sample drafts and
+  the drafts of edge cases in `tests/markup/`, which keep the markup that
+  Pandoc gave for each; and so are the PDFs.
+- comrak reads without smart punctuation, and engross pairs quotes and
+  makes dashes and ellipses as Pandoc's reader does (`commonmark-hs`),
+  since the writer escapes a straight quote, a second hyphen, and a second
+  dot to keep them as written.
+- Pandoc reads a table right after a line of text as text, where GFM reads a
+  table, and ends a table at a line without a pipe, where GFM reads a row.
+  So engross escapes the delimiter row of a table right after text, and
+  begins a paragraph at a line without a pipe after a table, before comrak
+  reads the Markdown.
+- What engross writes otherwise than Pandoc did, where a draft has it:
+  - A NOTE alert (`> [!NOTE]`) is a block, as other alerts are. The filter
+    took it for a drafting note, and failed.
+  - An emoji's name (`:smile:`) and TeX math (`$x^2$`) are text. A price
+    such as `$5 or $10` was text to Pandoc too.
+  - A quote written as an HTML entity (`&quot;`) pairs with another, and
+    hyphens written as entities make a dash. Pandoc kept them as written.
+  - `~~~text~~~` is text, where Pandoc struck out `text` between tildes.
+  - A line without a pipe after a table in a list or a quote is a row. A
+    quote that pairs across emphasis (`"a *b" c*`) pairs otherwise.
+  - An image given as a `data:` URI is a path, which Typst can't read,
+    where Pandoc gave Typst its bytes.
+  - An unquoted `yes`, `no`, and the like in the front matter is `true` or
+    `false`, as in `--fill` (see "Reproducibility"), where Pandoc kept it
+    as written.
+- A draft whose field markers are wrong fails with what is wrong with each,
+  as the filter wrote it, after the draft's name, where it failed as
+  "`pandoc` failed".
 
 ## Command-line interface
 
@@ -97,13 +137,12 @@
 
 ## Assets
 
-- Engross carries its own copies of the Lua filter, the Typst templates,
-  and the fonts that it hands to the programs, in `assets/`. They are
-  built into the binary, and written to a temporary directory for the
-  programs to read.
-- They differ from the existing pipeline's only in their comments and in
-  the name of the environment variable that passes placeholder values to
-  the filter (`ENGROSS_FILTER_VALUES`). The PDFs are the same.
+- Engross carries its own copies of the Typst templates and the fonts, in
+  `assets/`. They are built into the binary. The document template goes
+  into the markup; the signature template and the fonts are written to a
+  temporary directory for Typst to read.
+- The templates differ from the existing pipeline's only in their
+  comments. The PDFs are the same.
 - The fonts, Liberation Serif and La Belle Aurore, are under the SIL Open
   Font License 1.1 (`assets/fonts/OFL-*.txt`), and `CREDITS.md` credits
   them. They leave engross's own license, the Unlicense, as it is: they're
@@ -138,8 +177,9 @@ by building synthetic drafts twice with the existing pipeline:
 
 ## Evaluated crates
 
-Evaluated on 2026-12-31, for the two steps left in `TODO.md`. Which way to
-take either step is still open.
+Evaluated on 2026-12-31, for what were then the two steps left in
+`TODO.md`. The first was taken with comrak (see "Markdown"); which way to
+take the second is still open.
 
 ### Parsers for the Markdown
 

@@ -24,6 +24,18 @@ pub enum Error {
     #[error("cannot read the front matter of `{}`: {message}", path.display())]
     FrontMatter { path: PathBuf, message: String },
 
+    /// The input file has field markers that a signing service would
+    /// reject, such as an unknown one, and these are the problems.
+    #[error(
+        "`{}` has field markers that a signing service would reject:\n{}",
+        path.display(),
+        problems.join("\n")
+    )]
+    Markers {
+        path: PathBuf,
+        problems: Vec<String>,
+    },
+
     /// A PDF that the front matter of the input file attaches isn't there.
     #[error("`{}` attaches `{file}`, which isn't found", path.display())]
     AttachmentNotFound { path: PathBuf, file: String },

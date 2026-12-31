@@ -2,16 +2,17 @@
 
 //! Engross converts Markdown into legal PDFs.
 //!
-//! [`typeset`] makes a single PDF from a single Markdown file, with Pandoc,
-//! which has to be installed, and Typst, which is built in. The `engross`
-//! command-line program is a thin wrapper around this library.
+//! [`typeset`] makes a single PDF from a single Markdown file, with Typst,
+//! which is built in, and qpdf, which has to be installed to sign the PDF
+//! or attach others to it. The `engross` command-line program is a thin
+//! wrapper around this library.
 
 mod assets;
 mod attach;
 mod error;
 mod font;
 mod git;
-mod pandoc;
+mod markdown;
 mod program;
 mod qpdf;
 mod sign;
@@ -102,7 +103,8 @@ impl fmt::Display for Report {
 /// # Errors
 ///
 /// Returns an error if the output would overwrite the input, if the input
-/// can't be read or the output written, if a program that engross runs is
+/// can't be read or the output written, if its front matter isn't YAML or
+/// its field markers aren't right, if a program that engross runs is
 /// missing or fails, or if Typst fails.
 pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report, Error> {
     if output == input {
@@ -113,15 +115,15 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
     let assets = Assets::write().map_err(Error::Temporary)?;
     let font = font::choose(options.font.as_deref());
 
-    info!("Converting `{}` with Pandoc...", input.display());
+    info!("Converting `{}` into Typst markup...", input.display());
     let revision = git::revision(input);
-    let variables = pandoc::Variables {
+    let variables = markdown::Variables {
         author: options.author.as_deref(),
         font: &font.name,
-        revision: Some(&revision),
+        revision: &revision,
     };
-    let markup = pandoc::markup(input, &assets, &variables, &options.values.to_json())?;
-    let mut log = markup.log;
+    let markup = markdown::markup(input, &variables, &options.values.to_map())?;
+    let mut log = Vec::new();
 
     info!("Compiling `{}` with Typst...", output.display());
     let fonts = typst::fonts(&assets, font.system);
@@ -170,20 +172,20 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
 ///
 /// # Errors
 ///
-/// Returns an error if the input can't be read, or if Pandoc is missing or
-/// fails, as it does for a field marker that isn't known.
+/// Returns an error if the input can't be read, or if its front matter
+/// isn't YAML or its field markers aren't right, such as one that isn't
+/// known.
 pub fn check(input: &Path, options: &Options) -> Result<Report, Error> {
     readable(input)?;
-    let assets = Assets::write().map_err(Error::Temporary)?;
-    let variables = pandoc::Variables {
+    let variables = markdown::Variables {
         font: BUNDLED_FONT,
         ..Default::default()
     };
     // A marker stands in for each value that the filter fills in otherwise
     // than as it's written, to find whether it's filled in at all. Any
     // value fills in the same placeholders, so the same ones are left open.
-    let (values, markers) = options.values.to_marked_json();
-    let markup = pandoc::markup(input, &assets, &variables, &values)?;
+    let (values, markers) = options.values.to_marked_map();
+    let markup = markdown::markup(input, &variables, &values)?;
     let warnings = markers
         .into_iter()
         .filter(|(marker, _)| markup.text.contains(marker.as_str()))
@@ -193,7 +195,6 @@ pub fn check(input: &Path, options: &Options) -> Result<Report, Error> {
         open: markup.open,
         fields: markup.fields,
         warnings,
-        log: markup.log,
         ..Default::default()
     })
 }

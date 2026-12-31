@@ -14,7 +14,7 @@
 //! qpdf's, such as `1-11` or `2-z` (`z` is the last page), and is every
 //! page if it's left out.
 
-use crate::{Error, assets::Assets, qpdf};
+use crate::{Error, assets::Assets, markdown, qpdf};
 use serde_json::Value;
 use std::{
     fs,
@@ -35,7 +35,7 @@ pub(crate) fn attachments(input: &Path) -> Result<Vec<Attachment>, Error> {
         path: input.into(),
         source,
     })?;
-    let Some(front_matter) = front_matter(&text) else {
+    let Some((front_matter, _)) = markdown::front_matter(&text) else {
         return Ok(Vec::new());
     };
     let invalid = |message: String| Error::FrontMatter {
@@ -80,29 +80,6 @@ fn text_of(value: &Value) -> String {
         Value::Null => String::new(),
         value => value.to_string(),
     }
-}
-
-/// Returns the YAML front matter at the head of a Markdown text, between a
-/// line of `---` and a line of `---` or `...`, if it has one.
-fn front_matter(text: &str) -> Option<&str> {
-    let (first, rest) = text.split_once('\n')?;
-    if first.trim_end_matches([' ', '\t']) != "---" {
-        return None;
-    }
-    // The lines up to the first closing line, which is preceded by a line
-    // break of its own (so the front matter may be empty only if it has an
-    // empty line):
-    let mut offset = 0;
-    while let Some(end) = rest[offset..].find('\n') {
-        let line_start = offset + end + 1;
-        let line_end = rest[line_start..].find('\n')? + line_start;
-        let line = rest[line_start..line_end].trim_end_matches([' ', '\t']);
-        if line == "---" || line == "..." {
-            return Some(&rest[..offset + end]);
-        }
-        offset = line_start;
-    }
-    None
 }
 
 /// Attaches the pages of `attachments` after those of the PDF file `pdf`,
@@ -452,17 +429,6 @@ mod tests {
         assert_eq!(number(b"-.5"), Some(-0.5));
         assert_eq!(number(b"."), None);
         assert_eq!(number(b"Tj"), None);
-    }
-
-    #[test]
-    fn finds_front_matter() {
-        assert_eq!(
-            front_matter("---\nattach: a.pdf\n---\n# Title\n"),
-            Some("attach: a.pdf")
-        );
-        assert_eq!(front_matter("--- \na: 1\nb: 2\n...\n"), Some("a: 1\nb: 2"));
-        assert_eq!(front_matter("# Title\n---\na: 1\n---\n"), None);
-        assert_eq!(front_matter("---\na: 1\n---"), None);
     }
 
     #[test]

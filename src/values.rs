@@ -128,14 +128,14 @@ impl Values {
             let key = normalize(&name);
             values.rewritten.remove(&key);
             // No value leaves the placeholder open, rather than fill it in
-            // as Pandoc gives the filter a null, `userdata: 0x0`:
+            // with nothing:
             if value.is_null() {
                 values.values.remove(&key);
                 continue;
             }
             let as_written = written.get(&name).cloned().flatten();
-            // A number is filled in as it's written, rather than as Lua
-            // writes the double that Pandoc gives the filter, `8800.0`:
+            // A number is filled in as it's written, rather than as the
+            // number that YAML reads, `1.5` for `1.50`:
             if value.is_number()
                 && let Some(written) = as_written
             {
@@ -183,26 +183,38 @@ impl Values {
         self.values.is_empty()
     }
 
-    /// Returns the values as a JSON object, for the filter.
-    pub(crate) fn to_json(&self) -> String {
-        serde_json::to_string(&self.values).expect("values serialize")
+    /// Returns the values as text, by name, for the filter: a boolean as
+    /// `true` or `false`.
+    pub(crate) fn to_map(&self) -> BTreeMap<String, String> {
+        self.values
+            .iter()
+            .map(|(key, value)| (key.clone(), text_of(value)))
+            .collect()
     }
 
-    /// Returns the values as a JSON object, for the filter, with a marker
+    /// Returns the values as [`to_map`](Self::to_map) does, with a marker
     /// in place of each value that the filter fills in otherwise than as
     /// it's written; and each marker, with what to warn about if the
     /// marker is filled in. A marker is letters and digits alone, which
-    /// Pandoc writes into the markup as they are.
-    pub(crate) fn to_marked_json(&self) -> (String, Vec<(String, String)>) {
-        let mut values = self.values.clone();
+    /// the filter writes into the markup as they are.
+    pub(crate) fn to_marked_map(&self) -> (BTreeMap<String, String>, Vec<(String, String)>) {
+        let mut values = self.to_map();
         let mut markers = Vec::new();
         for (index, (key, rewritten)) in self.rewritten.iter().enumerate() {
             let marker = format!("engross{index}rewritten");
-            values.insert(key.clone(), Value::String(marker.clone()));
+            values.insert(key.clone(), marker.clone());
             markers.push((marker, rewritten.to_string()));
         }
-        let json = serde_json::to_string(&values).expect("values serialize");
-        (json, markers)
+        (values, markers)
+    }
+}
+
+/// Returns a value as the filter fills it in: text as it is, and a boolean
+/// as `true` or `false`.
+fn text_of(value: &Value) -> String {
+    match value {
+        Value::String(text) => text.clone(),
+        value => value.to_string(),
     }
 }
 
@@ -224,6 +236,11 @@ mod tests {
         Values::from_yaml(text, Path::new("values.yaml"))
     }
 
+    /// Returns the values that the filter fills in, as a JSON object.
+    fn json(values: &Values) -> String {
+        serde_json::to_string(&values.to_map()).unwrap()
+    }
+
     #[test]
     fn normalizes_names() {
         assert_eq!(normalize("  Date  of\tSigning "), "date of signing");
@@ -235,7 +252,7 @@ mod tests {
             from_yaml("Date of Signing: December 31, 2026\nunits: \"88,000\"\nshares: 8800\n")
                 .unwrap();
         assert_eq!(
-            values.to_json(),
+            json(&values),
             r#"{"date of signing":"December 31, 2026","shares":"8800","units":"88,000"}"#
         );
     }
@@ -256,13 +273,13 @@ mod tests {
     fn sets_values_over_others() {
         let mut values = from_yaml("Date: one\n").unwrap();
         values.insert("date", "two");
-        assert_eq!(values.to_json(), r#"{"date":"two"}"#);
+        assert_eq!(json(&values), r#"{"date":"two"}"#);
     }
 
     /// Returns the warnings about the values that are filled in otherwise
     /// than as they're written.
     fn warnings(values: &Values) -> Vec<String> {
-        let (_, markers) = values.to_marked_json();
+        let (_, markers) = values.to_marked_map();
         markers.into_iter().map(|(_, warning)| warning).collect()
     }
 
@@ -288,7 +305,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            values.to_json(),
+            json(&values),
             r#"{"card":"4111111111111111","exponent":"1e3","hex":"0x1F","minus":"-7","rate":"1.50","shares":"8800"}"#
         );
         assert!(warnings(&values).is_empty());
@@ -297,7 +314,7 @@ mod tests {
     #[test]
     fn leaves_placeholders_without_a_value_open() {
         let values = from_yaml("date of signing:\nnone: ~\nunset: null\nempty: \"\"\n").unwrap();
-        assert_eq!(values.to_json(), r#"{"empty":""}"#);
+        assert_eq!(json(&values), r#"{"empty":""}"#);
         assert!(warnings(&values).is_empty());
 
         // The last value given for a placeholder is the one that counts:
@@ -329,10 +346,13 @@ mod tests {
     #[test]
     fn marks_values_filled_in_otherwise() {
         let values = from_yaml("consent: yes\nunits: \"88,000\"\n").unwrap();
-        let (json, markers) = values.to_marked_json();
-        assert_eq!(json, r#"{"consent":"engross0rewritten","units":"88,000"}"#);
+        let (marked, markers) = values.to_marked_map();
+        assert_eq!(
+            serde_json::to_string(&marked).unwrap(),
+            r#"{"consent":"engross0rewritten","units":"88,000"}"#
+        );
         assert_eq!(markers.len(), 1);
         assert_eq!(markers[0].0, "engross0rewritten");
-        assert_eq!(values.to_json(), r#"{"consent":true,"units":"88,000"}"#);
+        assert_eq!(json(&values), r#"{"consent":"true","units":"88,000"}"#);
     }
 }

@@ -1,7 +1,8 @@
 // This is free and unencumbered software released into the public domain.
 
-//! The filter, the templates, and the fonts that engross hands to the
-//! programs that it runs, built into the binary from `assets/`.
+//! The signature template and the fonts that engross hands to Typst,
+//! built into the binary from `assets/`. The document template is built
+//! into the markup instead (`markdown/mod.rs`).
 
 use std::{
     fs, io,
@@ -11,8 +12,6 @@ use tempfile::TempDir;
 
 /// The files to write, by their paths in the temporary directory.
 const FILES: &[(&str, &[u8])] = &[
-    ("filter.lua", include_bytes!("../assets/filter.lua")),
-    ("document.typ", include_bytes!("../assets/document.typ")),
     ("signature.typ", include_bytes!("../assets/signature.typ")),
     (
         "fonts/LaBelleAurore.ttf",
@@ -66,16 +65,6 @@ impl Assets {
         self.dir.path()
     }
 
-    /// The Pandoc Lua filter.
-    pub(crate) fn filter(&self) -> PathBuf {
-        self.dir().join("filter.lua")
-    }
-
-    /// The Pandoc template for Typst.
-    pub(crate) fn template(&self) -> PathBuf {
-        self.dir().join("document.typ")
-    }
-
     /// The Typst file that draws a signature.
     pub(crate) fn signature(&self) -> PathBuf {
         self.dir().join("signature.typ")
@@ -97,8 +86,7 @@ mod tests {
         for (name, bytes) in FILES {
             assert_eq!(fs::read(assets.dir().join(name)).unwrap(), *bytes);
         }
-        assert!(assets.filter().is_file());
-        assert!(assets.template().is_file());
+        assert!(assets.signature().is_file());
         assert!(assets.fonts().is_dir());
     }
 }
