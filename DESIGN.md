@@ -141,17 +141,24 @@ by building synthetic drafts twice with the existing pipeline:
 Evaluated on 2026-12-31, for the two steps left in `TODO.md`. Which way to
 take either step is still open.
 
-### Sätteri, comrak, and pulldown-cmark, for the Markdown
+### Parsers for the Markdown
 
+- Six parsers were tried: Sätteri, comrak, and pulldown-cmark, and the
+  others of note that crates.io has, by downloads, for Markdown,
+  CommonMark, and GFM: `markdown` (markdown-rs), `markdown-it`, and
+  `markdown-ppp`. `tree-sitter-md`, a grammar for editors, says not to use
+  it where correctness matters.
 - Each read the seven sample drafts, and a draft of edge cases (quotes,
   a table, a footnote, a hard line break, strikethrough, a bare URL, and a
   task list), and was compared with Pandoc (`gfm+smart`) by their HTML,
   once its style was made the same.
-- All three read the sample drafts as Pandoc does: the same blocks,
-  inlines, and text. Without smart punctuation, they read the edge cases
-  as Pandoc does too, except that pulldown-cmark doesn't link a bare URL.
-  With it, Sätteri and comrak close the quote in `5' 10"` where Pandoc and
-  pulldown-cmark open one.
+- All but markdown-ppp read the sample drafts as Pandoc does: the same
+  blocks, inlines, and text (markdown-it once their front matter was taken
+  off, which it doesn't read). Without smart punctuation, Sätteri, comrak,
+  pulldown-cmark, and markdown-rs read the edge cases as Pandoc does too,
+  except that pulldown-cmark doesn't link a bare URL. With it, Sätteri and
+  comrak close the quote in `5' 10"` where Pandoc and pulldown-cmark open
+  one.
 - Smart punctuation matters less than it seems: Pandoc's Typst writer gives
   back its quotes, apostrophes, and dashes as `"`, `'`, `--`, and `---`,
   for Typst to set; only `…` and an unmatched quote stay characters. So a
@@ -179,6 +186,23 @@ take either step is still open.
   strikethrough, and task lists, footnotes, YAML front matter, and smart
   punctuation, but not GFM's autolinks of bare URLs. It comes to 5 crates,
   and has had 57 releases since 2015.
+- `markdown` 1.0.0 (MIT), markdown-rs, from the author of JavaScript's
+  micromark and mdast, follows CommonMark and GFM to the letter, by its own
+  account, and reads front matter, but has no smart punctuation, which a
+  writer wouldn't need (see above). It gives an mdast tree of plain Rust
+  values, typed and with source positions, to edit as any other. It comes
+  to 2 crates. But it hasn't had a commit since 1.0.0, on 2025-04-23,
+  while 111 issues and pull requests are open, reports of panics among
+  them.
+- `markdown-it` 0.6.1 (MIT), a port of JavaScript's markdown-it, is made
+  of plugins, CommonMark's own among them, and gives a tree with source
+  positions. Its own plugins read tables, strikethrough, and bare URLs,
+  but not footnotes, task lists, or front matter, which other crates add.
+  With only its `linkify` feature, it comes to 37 crates. Its last release
+  was on 2024-07-07.
+- `markdown-ppp` 2.12.0 (MIT) doesn't claim to follow CommonMark, and
+  doesn't: it drops a bracketed text that no link definition matches,
+  such as `[purchaser name]`, so it would drop every open placeholder.
 
 ### pdf-writer and hayro, for the PDFs
 
