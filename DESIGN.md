@@ -82,6 +82,11 @@
     quote that pairs across emphasis (`"a *b" c*`) pairs otherwise.
   - An image given as a `data:` URI is a path, which Typst can't read,
     where Pandoc gave Typst its bytes.
+  - A link whose text has an email address or a URL in it, such as
+    `[a@b.co](mailto:a@b.co)`, is one link, as GitHub reads it. Pandoc
+    linked the address again, inside it. The page looks the same, but the
+    PDF has one link less; and for a `www.` address, Pandoc's inner link
+    went to `http://`, whatever the outer one said.
   - An unquoted `yes`, `no`, and the like in the front matter is `true` or
     `false`, as in `--fill` (see "Reproducibility"), where Pandoc kept it
     as written.
