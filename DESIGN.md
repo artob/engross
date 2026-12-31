@@ -94,6 +94,16 @@
   as the filter wrote it, after the draft's name, where it failed as
   "`pandoc` failed".
 
+## qpdf
+
+- Engross runs `qpdf` to sign a PDF, laying the signatures over its pages,
+  and to attach other PDFs, after it strips their white text from qpdf's
+  plain form of them, QDF. It repairs the QDF file after that itself
+  (`src/qdf.rs`), as qpdf's `fix-qdf` program did: it rewrites the lengths
+  of the streams and the cross-reference table, line by line, the same,
+  byte for byte, for files without object streams, as engross writes them.
+  So only `qpdf` itself has to be installed.
+
 ## Command-line interface
 
 - The synopsis is `engross contract.md [-o contract.pdf]`.
@@ -337,7 +347,7 @@ take the second is still open.
   Read unrepaired, the one file that needed it came out otherwise. It's
   462 lines of C++; with object streams disabled, as engross writes the
   file, only its rewriting of stream lengths and of the cross-reference
-  table applies, which would be engross's to port.
+  table applies, which engross has since ported (see "qpdf").
 - The costs: building engross would need a C++20 compiler, where it needs
   no C compiler now. The bundled sources are 14 MB, and took 21 s to
   build here. The crate adds two crates to the binary, and its build

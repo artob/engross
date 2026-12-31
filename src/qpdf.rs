@@ -46,7 +46,8 @@ pub(crate) fn overlay(pdf: &Path, overlay: &Path, output: &Path) -> Result<(), E
 
 /// Writes the pages `pages` of `pdf` (a range of qpdf's, such as `1-11`)
 /// as the QDF file `output`: qpdf's plain form of a PDF, with one content
-/// stream for each page, to edit as text and repair with [`fix_qdf`].
+/// stream for each page, to edit as text and repair with
+/// [`crate::qdf::fix`].
 pub(crate) fn qdf(pdf: &Path, pages: &str, output: &Path) -> Result<(), Error> {
     program::run(
         "qpdf",
@@ -63,12 +64,6 @@ pub(crate) fn qdf(pdf: &Path, pages: &str, output: &Path) -> Result<(), Error> {
         None,
     )?;
     Ok(())
-}
-
-/// Returns the QDF file `qdf` repaired, after edits that changed the
-/// lengths of its streams.
-pub(crate) fn fix_qdf(qdf: &Path) -> Result<Vec<u8>, Error> {
-    Ok(program::run("fix-qdf", Command::new("fix-qdf").arg(qdf), None)?.stdout)
 }
 
 /// Writes the PDF file `pdf` out again, as the PDF file `output`, as from

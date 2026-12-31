@@ -48,6 +48,11 @@ pub enum Error {
     #[error("cannot write the temporary files: {0}")]
     Temporary(io::Error),
 
+    /// The pages of an attachment, which qpdf wrote out plainly and from
+    /// which engross removed the white text, can't be put back together.
+    #[error("cannot repair the pages of `{}` after removing their white text: {message}", path.display())]
+    Repair { path: PathBuf, message: String },
+
     /// A program that engross runs isn't installed.
     #[error("cannot find `{0}`, which engross needs installed")]
     NotInstalled(&'static str),

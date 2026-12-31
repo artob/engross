@@ -14,7 +14,7 @@
 //! qpdf's, such as `1-11` or `2-z` (`z` is the last page), and is every
 //! page if it's left out.
 
-use crate::{Error, assets::Assets, markdown, qpdf};
+use crate::{Error, assets::Assets, markdown, qdf, qpdf};
 use serde_json::Value;
 use std::{
     fs,
@@ -106,14 +106,16 @@ pub(crate) fn attach(
 /// Writes a copy of the pages of an attachment, to attach, as `copy`:
 /// without the white text of the markers of the fields that were signed in
 /// it, which would make fields again in the document that it's attached
-/// to. qpdf writes the pages out plainly, to edit as text, and repairs them
-/// after.
+/// to. qpdf writes the pages out plainly, to edit as text, and engross
+/// repairs them after, as qpdf's `fix-qdf` would.
 fn attachable(attachment: &Attachment, copy: &Path) -> Result<(), Error> {
     let plain = copy.with_extension("qdf");
     qpdf::qdf(&attachment.path, &attachment.pages, &plain)?;
     let text = fs::read(&plain).map_err(Error::Temporary)?;
-    fs::write(&plain, strip_page_contents(&text)).map_err(Error::Temporary)?;
-    let fixed = qpdf::fix_qdf(&plain)?;
+    let fixed = qdf::fix(&strip_page_contents(&text)).map_err(|message| Error::Repair {
+        path: attachment.path.clone(),
+        message,
+    })?;
     fs::write(&plain, fixed).map_err(Error::Temporary)?;
     qpdf::rewrite(&plain, copy)?;
     Ok(())

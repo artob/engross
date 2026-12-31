@@ -14,6 +14,7 @@ mod font;
 mod git;
 mod markdown;
 mod program;
+mod qdf;
 mod qpdf;
 mod sign;
 mod typst;
