@@ -4,8 +4,9 @@
 //!
 //! [`typeset`] makes a single PDF from a single Markdown file, with Typst,
 //! which is built in, and qpdf, which has to be installed to sign the PDF
-//! or attach others to it. The `engross` command-line program is a thin
-//! wrapper around this library.
+//! or attach others to it, unless engross is built with the `libqpdf`
+//! feature, which builds in qpdf's library. The `engross` command-line
+//! program is a thin wrapper around this library.
 
 mod assets;
 mod attach;
@@ -13,6 +14,7 @@ mod error;
 mod font;
 mod git;
 mod markdown;
+#[cfg(not(feature = "libqpdf"))]
 mod program;
 mod qdf;
 mod qpdf;

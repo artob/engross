@@ -103,6 +103,18 @@
   of the streams and the cross-reference table, line by line, the same,
   byte for byte, for files without object streams, as engross writes them.
   So only `qpdf` itself has to be installed.
+- With the `libqpdf` feature, engross builds in qpdf's library instead,
+  from the sources that the `qpdf` crate bundles (`src/qpdf/library.rs`),
+  and needs no `qpdf` installed. It runs the same jobs, from the same
+  arguments, with qpdf's job API, which the crate doesn't bind but the
+  library has, and collects what the program would write to stdout and
+  stderr with qpdf's logger API, so that it fails as the program does.
+  The library is qpdf 12.4.4, with zlib 1.4, and the program, as tried,
+  qpdf 12.4.2, with Apple's zlib 1.2.12: the PDFs are the same, byte for
+  byte, signed and with attachments, as are the messages of a failure.
+- The `qpdf` program is the default: the library takes a C++20 compiler
+  to build, and 21 s to build here, and adds 3.5 MB to the binary, and
+  the licenses of qpdf, zlib, and libjpeg (`CREDITS.md`).
 
 ## Command-line interface
 
@@ -349,15 +361,16 @@ take the second is still open.
   file, only its rewriting of stream lengths and of the cross-reference
   table applies, which engross has since ported (see "qpdf").
 - The costs: building engross would need a C++20 compiler, where it needs
-  no C compiler now. The bundled sources are 14 MB, and took 21 s to
-  build here. The crate adds two crates to the binary, and its build
-  dependencies, `bindgen` among them, which runs, and needs libclang, on
-  targets that the crate has no bindings made for, such as musl. libqpdf
-  and its libraries add about 3.5 MB to the binary's 61 MB. qpdf's Apache
-  License, and zlib's, libjpeg's (whose binaries must credit the
-  Independent JPEG Group), and sphlib's licenses, would go into
-  `CREDITS.md`. The library writes its messages to stderr unless it's
-  given a logger, from `qpdflogger-c.h`, which the crate doesn't bind
-  either; its C API catches C++'s exceptions before they reach Rust.
+  only a C toolchain now, for the assembly of `psm`, which Typst builds on.
+  The bundled sources are 14 MB, and took 21 s to build here. The crate adds
+  two crates to the binary, and its build dependencies, `bindgen` among
+  them, which runs, and needs libclang, on targets that the crate has no
+  bindings made for, such as musl. libqpdf and its libraries add about 3.5
+  MB to the binary's 61 MB. qpdf's Apache License, and zlib's, libjpeg's
+  (whose binaries must credit the Independent JPEG Group), and sphlib's
+  licenses, would go into `CREDITS.md`. The library writes its messages to
+  stderr unless it's given a logger, from `qpdflogger-c.h`, which the crate
+  doesn't bind either; its C API catches C++'s exceptions before they reach
+  Rust.
 
 [readmer]: https://github.com/artob/readmer

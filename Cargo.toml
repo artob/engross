@@ -31,6 +31,9 @@ cli = [
     "clientele/unicode",
     "clientele/wild",
 ]
+# qpdf's library, built in, in place of the `qpdf` program; building it
+# takes a C++20 compiler (DESIGN.md).
+libqpdf = ["dep:qpdf"]
 std = []
 unstable = []
 
@@ -39,6 +42,7 @@ clap = { version = "4.5", default-features = false, features = ["env"], optional
 clientele = { version = "0.5", default-features = false, features = ["camino"], optional = true }
 comrak = { version = "=1.5.0", default-features = false }
 jiff = "1"
+qpdf = { version = "=0.4.0", features = ["vendored"], optional = true }
 serde-saphyr = { version = "3", default-features = false, features = ["deserialize"] }
 serde_json = "1"
 tempfile = "3"
