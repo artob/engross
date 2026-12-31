@@ -1,0 +1,34 @@
+# Publishes a release to crates.io, as one of dist's publish jobs, which
+# `release.yml` runs once the GitHub release is made. crates.io trusts
+# `release.yml` in this repository (trusted publishing), so that no token
+# is stored: crates-io-auth-action trades the job's OpenID Connect token
+# for one that crates.io revokes when the job ends.
+# See: https://crates.io/docs/trusted-publishing
+name: Publish to crates.io
+
+on:
+  workflow_call:
+    inputs:
+      plan:
+        required: true
+        type: string
+
+jobs:
+  publish:
+    name: Publish to crates.io
+    runs-on: ubuntu-22.04
+    # No more than `release.yml` grants its publish jobs; the checkout of a
+    # public repository needs none.
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Authenticate with crates.io
+        id: auth
+        uses: rust-lang/crates-io-auth-action@v1
+      - name: Publish
+        run: cargo publish --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

@@ -176,6 +176,11 @@
   Each target builds on a runner of its own, as libqpdf's C++ needs. dist
   0.32.0 picks `macos-14` for ARM macOS, which GitHub has retired, so
   `dist-workspace.toml` picks `macos-15` instead.
+- A release is published to crates.io too, once its GitHub release is
+  made, by a publish job of dist's (`.github/workflows/publish-crates.yml`)
+  with trusted publishing: crates.io trusts `release.yml` in this
+  repository, which it checks by the workflow's OpenID Connect token, so
+  that no crates.io token is stored. A prerelease isn't published.
 - The binary that `dist` builds, with its own profile (thin LTO), writes
   the same PDFs, byte for byte, as a release build. `dist` builds from
   `Cargo.lock` as it's committed, and CI builds and tests on Ubuntu and
