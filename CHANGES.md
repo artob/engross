@@ -1,25 +1,27 @@
 # Changes
 
+## 0.0.3 (2026-12-31)
+
+The first version that comes as a download, for macOS and Linux, on ARM
+and Intel processors, and for Windows, which needs nothing installed to
+make, sign, or attach PDFs. 0.0.2 was to come as one too, but one of its
+builds couldn't run.
+
 ## 0.0.2 (2026-12-31)
 
-Engross no longer needs other programs installed to make a PDF, and its
-downloads need nothing installed to sign a PDF or attach others to it
-either.
+Engross no longer needs other programs installed to make a PDF.
 
 - Makes the same PDFs as before without Pandoc or Typst installed, doing
   their work itself. A few unusual ways of writing Markdown come out
   differently, which `DESIGN.md` lists.
-- Signs and attaches without qpdf installed, in the downloads, which have
-  qpdf built in. Built from its source, engross still runs qpdf for these,
-  unless it's built with qpdf too (the `libqpdf` feature).
+- Can be built with qpdf in it (the `libqpdf` feature), to sign and
+  attach without qpdf installed; otherwise, it still runs qpdf for these.
 - Fills in a number as the file of values writes it, `1.50` rather than
   `1.5`, and leaves a blank open where the file gives it no value.
 - Warns, when checking a draft (`--check`), of each value that it fills
   in otherwise than as it's written, such as `yes` as `true`.
 - Takes an author's or a font's name with quotes or backslashes in it
   (`--author`, `--font`).
-- Comes as a download for macOS and Linux, on ARM and Intel processors,
-  and for Windows.
 
 ## 0.0.1 (2026-12-30)
 
