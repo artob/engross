@@ -44,7 +44,8 @@
   `typst-cli` 0.15.1's own `Cargo.lock` does, which is how the `typst`
   program is built; engross is to be built and installed with `--locked`.
   Only `url` and `anstyle` differ, which engross's other dependencies
-  require newer, and which don't go into a PDF.
+  require newer, and `spin`, 0.9.9 for 0.9.8, which was yanked; none of
+  them goes into a PDF (`spin` locks the runtime of Typst's plugins).
 - Unlike the program, engross reads none of Typst's environment variables,
   such as `TYPST_FONT_PATHS` or `SOURCE_DATE_EPOCH`, and doesn't download
   packages, which none of its templates import.
