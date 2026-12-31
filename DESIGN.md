@@ -163,6 +163,22 @@
   build the binary. A crate that depends on engross can leave it out with
   `default-features = false`.
 
+## Releases
+
+- A tag of a version, such as `0.0.2`, builds a release, as in [readmer]
+  and [edky]: cargo-dist 0.32.0 (`dist-workspace.toml`, and the workflow
+  that `dist generate` writes, `.github/workflows/release.yml`) builds an
+  archive of the binary for each of five targets, macOS and Linux on ARM
+  and x86-64 and Windows on x86-64, with checksums, on a GitHub release.
+- A release is self-contained: it's built with the `libqpdf` feature, so
+  that it needs nothing installed, and each archive carries `CREDITS.md`
+  and the licenses of what the binary builds in, the fonts' and qpdf's.
+  Each target builds on a runner of its own, as libqpdf's C++ needs.
+- The binary that `dist` builds, with its own profile (thin LTO), writes
+  the same PDFs, byte for byte, as a release build. `dist` builds from
+  `Cargo.lock` as it's committed, and CI builds and tests on Ubuntu and
+  Windows with `--locked`, with and without `libqpdf`.
+
 ## Assets
 
 - Engross carries its own copies of the Typst templates and the fonts, in
@@ -375,3 +391,4 @@ take the second is still open.
   Rust.
 
 [readmer]: https://github.com/artob/readmer
+[edky]: https://github.com/artob/edky

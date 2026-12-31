@@ -35,10 +35,12 @@ too.
   zlib 1.4, and libjpeg 9f, which the binary builds in only with the
   `libqpdf` feature.
 - qpdf: copyright (c) 2005-2021 Jay Berkenbilt, 2022-2026 Jay Berkenbilt
-  and Manfred Holger, under the Apache License 2.0. Its SHA-2 code comes
-  from sphlib 3.0, copyright (c) 2007-2011 Projet RNRT SAPHIR, under an
-  MIT license; its AES code, from Philip J. Erdelsky, is in the public
-  domain.
+  and Manfred Holger, under the Apache License 2.0, in
+  `assets/qpdf/LICENSE.txt`, with qpdf's notice in `assets/qpdf/NOTICE.md`
+  (in a release's archive, in `qpdf/`). Its SHA-2 code comes from sphlib
+  3.0, copyright (c) 2007-2011 Projet RNRT SAPHIR, under an MIT license,
+  which the notice has; its AES code, from Philip J. Erdelsky, is in the
+  public domain.
 - zlib: copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler, under
   the zlib License.
 - libjpeg: this software is based in part on the work of the Independent

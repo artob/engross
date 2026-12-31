@@ -1,0 +1,18 @@
+# See: https://axodotdev.github.io/cargo-dist/book/reference/config.html
+
+[workspace]
+members = ["cargo:."]
+
+[dist]
+cargo-dist-version = "0.32.0"
+ci = "github"
+github-build-setup = "../build-setup.yml"
+installers = []
+targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+install-path = "CARGO_HOME"
+install-updater = false
+precise-builds = true
+# The releases build in qpdf's library, so that they need nothing installed.
+features = ["cli", "libqpdf"]
+# The licenses of what the binary builds in: the fonts, and qpdf.
+include = ["CREDITS.md", "assets/fonts/OFL-Liberation.txt", "assets/fonts/OFL-LaBelleAurore.txt", "assets/qpdf"]
