@@ -204,6 +204,34 @@ take either step is still open.
   doesn't: it drops a bracketed text that no link definition matches,
   such as `[purchaser name]`, so it would drop every open placeholder.
 
+### Ferrodoc, a Pandoc in Rust
+
+- `ferrodoc` 1.0.1 (MIT or Apache-2.0) does part of what Pandoc does, in
+  Rust crates: `ferrodoc-ast` has Pandoc's AST, and its JSON;
+  `ferrodoc-markdown` reads CommonMark, GFM, and Pandoc's Markdown into
+  it, with comrak; and others read and write HTML, DOCX, LaTeX, and more,
+  checked against Pandoc 3.8.2.1. It has no Typst writer, and no Lua
+  filters, for which it offers its JSON instead.
+- Its GFM reader gave the same AST as Pandoc's `-f gfm`, node for node,
+  for each of the seven sample drafts and the draft of edge cases, once
+  their front matter was taken off, which it doesn't read (engross reads
+  front matter itself). On purpose, it reads seven cases as GitHub does
+  where Pandoc doesn't, two of which a contract could have: a table right
+  after a line of text, which Pandoc reads as text, and a line right after
+  a table, which it reads as a row where Pandoc reads a paragraph.
+- Its GFM reader has no smart punctuation; only its reader of Pandoc's
+  Markdown pairs quotes into `Quoted`, as `+smart` does. That matters to a
+  port of Pandoc's Typst writer, which, without smart punctuation, escapes
+  quotes, apostrophes, dashes, and ellipses (`\"`, `\'`, `-\-`, `.\.\.`)
+  to keep them as written.
+- With it, engross could keep Pandoc's shape throughout: the Lua filter
+  rewritten over the same AST, a Typst writer after Pandoc's, and each
+  step checked against Pandoc's own AST, as JSON, as this evaluation did.
+- It comes to 42 crates, comrak 0.54 among them, a major version behind
+  comrak's 1.5.0. It's the work of one author: 379 commits from 2026-08-15
+  to 2026-10-05 and none since, with 1.0.1 on 2026-09-02, and about 7,000
+  downloads.
+
 ### pdf-writer and hayro, for the PDFs
 
 - Both are in engross's build already: Typst writes PDFs with krilla, which
