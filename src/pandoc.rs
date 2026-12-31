@@ -20,7 +20,8 @@ pub(crate) struct Markup {
     pub(crate) log: Vec<String>,
 }
 
-/// The values that the template takes.
+/// The values that the template takes. It puts each inside a Typst string,
+/// so [`markup`] escapes them for one.
 #[derive(Debug, Default)]
 pub(crate) struct Variables<'a> {
     pub(crate) author: Option<&'a str>,
@@ -48,11 +49,15 @@ pub(crate) fn markup(
         .arg(prefixed("--template=", &assets.template()))
         .env("ENGROSS_FILTER_VALUES", values);
     if let Some(author) = variables.author {
-        command.arg("-V").arg(format!("author={author}"));
+        command.arg("-V").arg(format!("author={}", escaped(author)));
     }
-    command.arg("-V").arg(format!("font={}", variables.font));
+    command
+        .arg("-V")
+        .arg(format!("font={}", escaped(variables.font)));
     if let Some(revision) = variables.revision {
-        command.arg("-V").arg(format!("revision={revision}"));
+        command
+            .arg("-V")
+            .arg(format!("revision={}", escaped(revision)));
     }
     let output = program::run("pandoc", &mut command, None)?;
 
@@ -73,9 +78,30 @@ pub(crate) fn markup(
     Ok(markup)
 }
 
+/// Returns text escaped to go inside a Typst string, as Pandoc puts a
+/// variable into the template as it's given.
+fn escaped(text: &str) -> String {
+    text.replace('\\', "\\\\").replace('"', "\\\"")
+}
+
 /// Returns an option and a path as one argument, as in `--template=path`.
 fn prefixed(option: &str, path: &Path) -> std::ffi::OsString {
     let mut argument = std::ffi::OsString::from(option);
     argument.push(path);
     argument
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn escapes_text_for_a_typst_string() {
+        assert_eq!(escaped("Times New Roman"), "Times New Roman");
+        assert_eq!(
+            escaped(r#"Ada "Countess" Lovelace"#),
+            r#"Ada \"Countess\" Lovelace"#
+        );
+        assert_eq!(escaped(r"C:\Fonts"), r"C:\\Fonts");
+    }
 }
