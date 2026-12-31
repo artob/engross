@@ -24,7 +24,7 @@ pub struct Values {
 }
 
 /// A value from a YAML file that the filter fills in otherwise than as the
-/// file writes it, such as `8800` as `8800.0`.
+/// file writes it, such as `yes` as `true`.
 #[derive(Clone, Debug, PartialEq)]
 struct Rewritten {
     /// The file that gives the value.
@@ -69,10 +69,11 @@ impl Values {
     /// number of units: "88,000"
     /// ```
     ///
-    /// A placeholder whose text the file gives no value (`date of signing:`,
-    /// `~`, or `null`) is left open. The filter fills in a number or a
-    /// boolean as Lua writes it, which can differ from how the file writes
-    /// it, as [`crate::check`] warns: `8800` as `8800.0`.
+    /// A number is filled in as the file writes it: `8800`, `1.50`. A
+    /// placeholder whose text the file gives no value (`date of signing:`,
+    /// `~`, or `null`) is left open. A boolean is filled in as `true` or
+    /// `false`, which can differ from how the file writes it, as
+    /// [`crate::check`] warns: `yes` as `true`.
     ///
     /// # Errors
     ///
@@ -132,10 +133,19 @@ impl Values {
                 values.values.remove(&key);
                 continue;
             }
-            if !value.is_string()
-                && let Some(written) = written.get(&name).cloned().flatten()
+            let as_written = written.get(&name).cloned().flatten();
+            // A number is filled in as it's written, rather than as Lua
+            // writes the double that Pandoc gives the filter, `8800.0`:
+            if value.is_number()
+                && let Some(written) = as_written
             {
-                let filled = filled(&value);
+                values.values.insert(key, Value::String(written));
+                continue;
+            }
+            if let Value::Bool(boolean) = value
+                && let Some(written) = as_written
+            {
+                let filled = boolean.to_string();
                 if written != filled {
                     let path = path.into();
                     let rewritten = Rewritten {
@@ -196,54 +206,6 @@ impl Values {
     }
 }
 
-/// Returns the text that the filter fills in for a number or a boolean:
-/// Lua's `tostring` of the value that Pandoc's `pandoc.json.decode` gives.
-fn filled(value: &Value) -> String {
-    match value {
-        Value::Number(number) => lua_number(number.as_f64().unwrap_or_default()),
-        value => value.to_string(),
-    }
-}
-
-/// Returns a number as the filter fills it in. Pandoc gives each number as
-/// a double, without a negative zero, which Lua writes with `%.14g`, and
-/// with `.0` after it if it then looks like a whole number.
-fn lua_number(number: f64) -> String {
-    let number = if number == 0.0 { 0.0 } else { number };
-    // `%g` writes a number as `%e` does if its exponent, once rounded to
-    // the precision, is below -4 or isn't below the precision, and as `%f`
-    // does otherwise, without trailing zeros either way:
-    let scientific = format!("{number:.13e}");
-    let (mantissa, exponent) = scientific.split_once('e').expect("an exponent");
-    let exponent: i32 = exponent.parse().expect("an exponent");
-    let text = if (-4..14).contains(&exponent) {
-        let decimals = (13 - exponent).unsigned_abs() as usize;
-        without_zeros(&format!("{number:.decimals$}")).to_string()
-    } else {
-        let sign = if exponent < 0 { '-' } else { '+' };
-        let mantissa = without_zeros(mantissa);
-        format!("{mantissa}e{sign}{:02}", exponent.unsigned_abs())
-    };
-    if text
-        .bytes()
-        .all(|byte| byte == b'-' || byte.is_ascii_digit())
-    {
-        text + ".0"
-    } else {
-        text
-    }
-}
-
-/// Returns a decimal without the zeros at the end of its fraction, nor its
-/// point if nothing is left after it.
-fn without_zeros(text: &str) -> &str {
-    if text.contains('.') {
-        text.trim_end_matches('0').trim_end_matches('.')
-    } else {
-        text
-    }
-}
-
 /// Returns the text of a placeholder as the filter compares it: with each
 /// run of spaces as one space, without spaces at its ends, in lowercase.
 fn normalize(text: &str) -> String {
@@ -274,7 +236,7 @@ mod tests {
                 .unwrap();
         assert_eq!(
             values.to_json(),
-            r#"{"date of signing":"December 31, 2026","shares":8800,"units":"88,000"}"#
+            r#"{"date of signing":"December 31, 2026","shares":"8800","units":"88,000"}"#
         );
     }
 
@@ -305,27 +267,6 @@ mod tests {
     }
 
     #[test]
-    fn writes_numbers_as_lua_does() {
-        // As Pandoc 3.13's filter filled them in:
-        for (number, text) in [
-            (8800.0, "8800.0"),
-            (-7.0, "-7.0"),
-            (1.5, "1.5"),
-            (0.1, "0.1"),
-            (-0.0, "0.0"),
-            (1e-5, "1e-05"),
-            (1e14, "1e+14"),
-            (1e21, "1e+21"),
-            (12_345_678_901_234.0, "12345678901234.0"),
-            (123_456_789_012_345.0, "1.2345678901234e+14"),
-            (4_111_111_111_111_111.0, "4.1111111111111e+15"),
-            (std::f64::consts::PI, "3.1415926535898"),
-        ] {
-            assert_eq!(lua_number(number), text, "{number}");
-        }
-    }
-
-    #[test]
     fn warns_about_values_filled_in_otherwise() {
         let values = from_yaml("Shares: 8800\nrate: 1.50\nconsent: yes\nagreed: True\n").unwrap();
         assert_eq!(
@@ -335,12 +276,22 @@ mod tests {
                  `true`; quote it to fill it in as written",
                 "`values.yaml` gives `consent` as `yes`, which is filled in as \
                  `true`; quote it to fill it in as written",
-                "`values.yaml` gives `rate` as `1.50`, which is filled in as \
-                 `1.5`; quote it to fill it in as written",
-                "`values.yaml` gives `Shares` as `8800`, which is filled in as \
-                 `8800.0`; quote it to fill it in as written",
             ]
         );
+    }
+
+    #[test]
+    fn fills_in_numbers_as_written() {
+        let values = from_yaml(
+            "shares: 8800\nrate: 1.50\ncard: 4111111111111111\nhex: 0x1F\n\
+             minus: -7\nexponent: 1e3\n",
+        )
+        .unwrap();
+        assert_eq!(
+            values.to_json(),
+            r#"{"card":"4111111111111111","exponent":"1e3","hex":"0x1F","minus":"-7","rate":"1.50","shares":"8800"}"#
+        );
+        assert!(warnings(&values).is_empty());
     }
 
     #[test]
@@ -366,22 +317,22 @@ mod tests {
 
     #[test]
     fn warns_about_no_values_set_over_others() {
-        let mut values = from_yaml("Shares: 8800\n").unwrap();
-        values.insert("shares", "8800");
+        let mut values = from_yaml("Consent: yes\n").unwrap();
+        values.insert("consent", "yes");
         assert!(warnings(&values).is_empty());
 
-        let mut values = from_yaml("shares: 8800\n").unwrap();
-        values.extend(from_yaml("Shares: \"8800\"\n").unwrap());
+        let mut values = from_yaml("consent: yes\n").unwrap();
+        values.extend(from_yaml("Consent: \"yes\"\n").unwrap());
         assert!(warnings(&values).is_empty());
     }
 
     #[test]
     fn marks_values_filled_in_otherwise() {
-        let values = from_yaml("shares: 8800\nunits: \"88,000\"\n").unwrap();
+        let values = from_yaml("consent: yes\nunits: \"88,000\"\n").unwrap();
         let (json, markers) = values.to_marked_json();
-        assert_eq!(json, r#"{"shares":"engross0rewritten","units":"88,000"}"#);
+        assert_eq!(json, r#"{"consent":"engross0rewritten","units":"88,000"}"#);
         assert_eq!(markers.len(), 1);
         assert_eq!(markers[0].0, "engross0rewritten");
-        assert_eq!(values.to_json(), r#"{"shares":8800,"units":"88,000"}"#);
+        assert_eq!(values.to_json(), r#"{"consent":true,"units":"88,000"}"#);
     }
 }

@@ -166,7 +166,7 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
 /// Checks the Markdown file `input` without typesetting it, and reports
 /// the placeholders that are still open and the fields to sign, in
 /// document order, with a warning for each value that's filled in
-/// otherwise than as it's written, such as `8800` as `8800.0`.
+/// otherwise than as it's written, such as `yes` as `true`.
 ///
 /// # Errors
 ///

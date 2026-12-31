@@ -55,10 +55,12 @@
 - The CLI follows the conventions of [readmer]'s `rust/` directory: Clap and
   Clientele, Clientele's standard flags, and sysexits exit statuses.
 - The options:
-  - `--fill FILE`: placeholder values, from a YAML file. A placeholder
-    that the file gives no value (`date of signing:`, `~`, or `null`) is
-    left open, where the existing pipeline fills it in as
-    `userdata: 0x0`. An empty text (`""`) fills it in with nothing.
+  - `--fill FILE`: placeholder values, from a YAML file. An unquoted
+    number is filled in as it's written, `8800` and `1.50`, where the
+    existing pipeline fills it in as Lua writes a decimal, `8800.0` and
+    `1.5`. A placeholder that the file gives no value (`date of signing:`,
+    `~`, or `null`) is left open, where the existing pipeline fills it in
+    as `userdata: 0x0`. An empty text (`""`) fills it in with nothing.
   - `--set NAME=VALUE`, which repeats: one placeholder value, over any that
     `--fill` gives, so that a script that makes a batch can give each
     document its own values without writing a file for each.
@@ -70,7 +72,7 @@
   - `--check`: list the open placeholders without writing a PDF, and exit
     with 65 (`EX_DATAERR`) if any is open. It warns, without failing,
     about each value from `--fill` that is filled in otherwise than as
-    it's written, such as `8800` as `8800.0`.
+    it's written, such as `yes` as `true`.
 - `ENGROSS_FILL`, `ENGROSS_DATE`, `ENGROSS_AUTHOR`, and `ENGROSS_FONT` give
   the options of the same names. Signing and `--check` have no variables:
   engross loads `.env`, so a variable left there would sign every PDF made
@@ -128,10 +130,6 @@ by building synthetic drafts twice with the existing pipeline:
   YAML 1.2 does, and fills it in as `true` or `false`. A value can be
   quoted, or given with `--set`, to fill it in as written; `--check` warns
   about it.
-- An unquoted whole number in `--fill` is filled in as a decimal, `8800`
-  as `8800.0`, since the filter gets numbers as decimals. Engross keeps
-  this for now, to give the same PDFs; a value can be quoted, or given
-  with `--set`, which gives text.
 - Besides its input, a PDF depends on the versions of the programs and of
   the crates that engross is built with (see "Typst"), on the fonts
   installed on the system, and on anything else that goes into it, such
