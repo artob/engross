@@ -141,29 +141,44 @@ by building synthetic drafts twice with the existing pipeline:
 Evaluated on 2026-12-31, for the two steps left in `TODO.md`. Which way to
 take either step is still open.
 
-### Sätteri, for the Markdown
+### Sätteri, comrak, and pulldown-cmark, for the Markdown
 
-- `satteri-parser` 0.1.1 (MIT), Sätteri's parser, reads GFM (tables,
-  strikethrough, task lists, autolinks), footnotes, YAML front matter, and
-  smart punctuation into an mdast tree, with source positions. With
-  `default-features = false`, it leaves out MDX and its JavaScript crates,
-  and comes to 27 crates, itself included.
-- On the seven sample drafts, it reads the same blocks, inlines, and text
-  as Pandoc does (`gfm+smart`), as their HTML shows once its style is made
-  the same. Smart quotes differ at the edges: in `5' 10"`, Pandoc opens a
-  quote where Sätteri closes one.
+- Each read the seven sample drafts, and a draft of edge cases (quotes,
+  a table, a footnote, a hard line break, strikethrough, a bare URL, and a
+  task list), and was compared with Pandoc (`gfm+smart`) by their HTML,
+  once its style was made the same.
+- All three read the sample drafts as Pandoc does: the same blocks,
+  inlines, and text. Without smart punctuation, they read the edge cases
+  as Pandoc does too, except that pulldown-cmark doesn't link a bare URL.
+  With it, Sätteri and comrak close the quote in `5' 10"` where Pandoc and
+  pulldown-cmark open one.
 - Smart punctuation matters less than it seems: Pandoc's Typst writer gives
   back its quotes, apostrophes, and dashes as `"`, `'`, `--`, and `---`,
   for Typst to set; only `…` and an unmatched quote stay characters. So a
   writer could parse without it and pass these on as written. Pandoc's
   escaping of the rest of Typst's markup would still have to be matched.
-- Its Rust API is low-level: nodes are type bytes and encoded data in an
-  arena, read with `satteri-ast`'s codecs or `satteri-plugin-api`'s
-  visitors. The project is made for JavaScript (npm, Vite, MDX). The parser
-  first came out on 2026-12-21, and its sibling crates have had 14 to 35
-  releases since April 2026, so its API is likely to change.
-- `pulldown-cmark` and `comrak`, the established parsers, weren't
-  evaluated.
+- `satteri-parser` 0.1.1 (MIT), Sätteri's parser, reads GFM, footnotes,
+  YAML front matter, and smart punctuation into a tree, with source
+  positions. With `default-features = false`, it leaves out MDX and its
+  JavaScript crates, and comes to 27 crates, itself included. Its Rust API
+  is low-level: nodes are type bytes and encoded data in an arena, read
+  with `satteri-ast`'s codecs or `satteri-plugin-api`'s visitors. The
+  project is made for JavaScript (npm, Vite, MDX). The parser first came
+  out on 2026-12-21, and its sibling crates have had 14 to 35 releases
+  since April 2026, so its API is likely to change.
+- `comrak` 1.5.0 (BSD-2-Clause) is a port of GitHub's own parser,
+  `cmark-gfm`, and passes all of the CommonMark and GFM specs' examples.
+  It reads GFM, footnotes, front matter, and smart punctuation into a tree
+  of typed nodes, with source positions, which can be edited in place
+  (nodes moved, inserted, and detached), as the Lua filter edits Pandoc's.
+  With `default-features = false`, it comes to 17 crates. It has had 113
+  releases since 2017, the latest on 2026-12-28.
+- `pulldown-cmark` 0.13.6 (MIT), by far the most downloaded, gives a stream
+  of events, with source offsets, not a tree, so engross would build a
+  tree of its own to do what the filter does. It reads GFM's tables,
+  strikethrough, and task lists, footnotes, YAML front matter, and smart
+  punctuation, but not GFM's autolinks of bare URLs. It comes to 5 crates,
+  and has had 57 releases since 2015.
 
 ### pdf-writer and hayro, for the PDFs
 
