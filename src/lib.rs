@@ -50,7 +50,7 @@ pub struct Options {
     pub date: Option<Date>,
 }
 
-/// What engross reports about a document that it has typeset.
+/// What engross reports about a document that it has typeset, or checked.
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct Report {
@@ -64,7 +64,8 @@ pub struct Report {
     /// How many pages of other PDFs were attached, if the front matter of
     /// the document attaches any.
     pub attached: Option<usize>,
-    /// What engross warns about, such as a font that it couldn't find.
+    /// What engross warns about, such as a font that it couldn't find, or
+    /// a value that isn't filled in as it's written.
     pub warnings: Vec<String>,
     /// What the programs that engross ran wrote to stderr, as they wrote
     /// it, such as their warnings.
@@ -167,22 +168,40 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
     })
 }
 
-/// Returns the placeholders that are still open in the Markdown file
-/// `input`, in document order, without typesetting it.
+/// Checks the Markdown file `input` without typesetting it, and reports
+/// the placeholders that are still open and the fields to sign, in
+/// document order, with a warning for each value that's filled in
+/// otherwise than as it's written, such as `8800` as `8800.0`.
 ///
 /// # Errors
 ///
 /// Returns an error if the input can't be read, or if Pandoc is missing or
 /// fails, as it does for a field marker that isn't known.
-pub fn check(input: &Path, options: &Options) -> Result<Vec<String>, Error> {
+pub fn check(input: &Path, options: &Options) -> Result<Report, Error> {
     readable(input)?;
     let assets = Assets::write().map_err(Error::Temporary)?;
     let variables = pandoc::Variables {
         font: BUNDLED_FONT,
         ..Default::default()
     };
-    let values = options.values.to_json();
-    Ok(pandoc::markup(input, &assets, &variables, &values)?.open)
+    // A marker stands in for each value that the filter fills in otherwise
+    // than as it's written, to find whether it's filled in at all. Any
+    // value fills in the same placeholders, even a null, so the same ones
+    // are left open.
+    let (values, markers) = options.values.to_marked_json();
+    let markup = pandoc::markup(input, &assets, &variables, &values)?;
+    let warnings = markers
+        .into_iter()
+        .filter(|(marker, _)| markup.text.contains(marker.as_str()))
+        .map(|(_, warning)| warning)
+        .collect();
+    Ok(Report {
+        open: markup.open,
+        fields: markup.fields,
+        warnings,
+        log: markup.log,
+        ..Default::default()
+    })
 }
 
 /// Returns today's date, in the local time zone.

@@ -43,7 +43,10 @@
   - `--author NAME` and `--font NAME`. A PDF names no author unless one is
     given.
   - `--check`: list the open placeholders without writing a PDF, and exit
-    with 65 (`EX_DATAERR`) if any is open.
+    with 65 (`EX_DATAERR`) if any is open. It warns, without failing,
+    about each value from `--fill` that is filled in otherwise than as
+    it's written, such as `8800` as `8800.0`, or no value as
+    `userdata: 0x0`.
 - `ENGROSS_FILL`, `ENGROSS_DATE`, `ENGROSS_AUTHOR`, and `ENGROSS_FONT` give
   the options of the same names. Signing and `--check` have no variables:
   engross loads `.env`, so a variable left there would sign every PDF made
@@ -96,8 +99,11 @@ by building synthetic drafts twice with the existing pipeline:
 - So engross passes `--deterministic-id` each time that qpdf writes a PDF,
   as the existing pipeline now does too, and its builds are reproducible:
   the same inputs give the same PDF, byte for byte, each time.
-- `--fill` reads YAML 1.2, in which an unquoted `yes`, `no`, `on`, or
-  `off` is text, not a boolean as in YAML 1.1.
+- `--fill` reads an unquoted `yes`, `no`, `on`, `off`, `y`, or `n` (or
+  `Yes`, `NO`, and so on) as a boolean, as YAML 1.1 does, not as text, as
+  YAML 1.2 does, and fills it in as `true` or `false`. A value can be
+  quoted, or given with `--set`, to fill it in as written; `--check` warns
+  about it.
 - An unquoted whole number in `--fill` is filled in as a decimal, `8800`
   as `8800.0`, since the filter gets numbers as decimals. 0.1.0 keeps
   this, to give the same PDFs; a value can be quoted, or given with

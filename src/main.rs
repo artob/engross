@@ -160,7 +160,12 @@ pub fn run() -> Result<(), ProgramError> {
 
     // List the open placeholders, if requested:
     if options.check {
-        let open = engross::check(input.as_std_path(), &engross)?;
+        let report = engross::check(input.as_std_path(), &engross)?;
+        let program = env!("CARGO_PKG_NAME");
+        for warning in &report.warnings {
+            eprintln!("{program}: warning: {warning}");
+        }
+        let open = report.open;
         if open.is_empty() {
             println!("{input}: nothing open");
             return Ok(());
