@@ -311,4 +311,43 @@ take the second is still open.
   qpdf wrote again, 69,247 bytes to 63,083, rendered the same, pixel for
   pixel, and two different documents didn't.
 
+### qpdf, the crate
+
+- `qpdf` 0.4.0 (MIT or Apache-2.0) binds qpdf's C API (`qpdf-c.h`), with
+  `qpdf-sys`. With its `vendored` feature, it compiles qpdf 12.4.4, zlib,
+  and libjpeg from bundled sources, as C and C++20, into the binary;
+  without it, it links the system's libqpdf, which `pkg-config` finds. It
+  has had 21 releases since 2022, the latest on 2026-12-26, from one
+  maintainer, and has about 82,000 downloads and three dependent crates.
+- Its API reads and writes PDFs, counts, adds, and removes pages, copies
+  objects from one PDF into another, and replaces stream data, and its
+  writer can derive the document ID from the content. But of what engross
+  asks of the `qpdf` program, it has only the page count: no overlay, no
+  page ranges, no QDF mode, no coalescing of content streams. Those are in
+  qpdf's job API (`qpdfjob-c.h`), the C form of the program's arguments,
+  which the bundled library compiles but the crate doesn't bind; engross
+  would declare it itself.
+- Through that job API, in the same process, with the program's arguments
+  as engross gives them, the library wrote each of the 13 PDFs that the
+  program wrote for the sample drafts, signed and with attachments, the
+  same, byte for byte, in under 7 ms each. The program was 12.4.2, linked
+  with Apple's zlib 1.2.12; the library is 12.4.4, with zlib 1.4.
+- `fix-qdf`, which repairs the QDF file after engross strips white text
+  from it, is a program of qpdf's, in neither the library nor the crate.
+  Read unrepaired, the one file that needed it came out otherwise. It's
+  462 lines of C++; with object streams disabled, as engross writes the
+  file, only its rewriting of stream lengths and of the cross-reference
+  table applies, which would be engross's to port.
+- The costs: building engross would need a C++20 compiler, where it needs
+  no C compiler now. The bundled sources are 14 MB, and took 21 s to
+  build here. The crate adds two crates to the binary, and its build
+  dependencies, `bindgen` among them, which runs, and needs libclang, on
+  targets that the crate has no bindings made for, such as musl. libqpdf
+  and its libraries add about 3.5 MB to the binary's 61 MB. qpdf's Apache
+  License, and zlib's, libjpeg's (whose binaries must credit the
+  Independent JPEG Group), and sphlib's licenses, would go into
+  `CREDITS.md`. The library writes its messages to stderr unless it's
+  given a logger, from `qpdflogger-c.h`, which the crate doesn't bind
+  either; its C API catches C++'s exceptions before they reach Rust.
+
 [readmer]: https://github.com/artob/readmer
