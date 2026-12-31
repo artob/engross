@@ -1,1 +1,6 @@
+# Text files keep their LF line endings everywhere, Windows included: the
+# tests compare files byte for byte, and the binary builds in the templates.
+* text=auto eol=lf
+*.pdf -text
+*.qdf -text
 Rakefile linguist-vendored
