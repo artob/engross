@@ -173,7 +173,9 @@
 - A release is self-contained: it's built with the `libqpdf` feature, so
   that it needs nothing installed, and each archive carries `CREDITS.md`
   and the licenses of what the binary builds in, the fonts' and qpdf's.
-  Each target builds on a runner of its own, as libqpdf's C++ needs.
+  Each target builds on a runner of its own, as libqpdf's C++ needs. dist
+  0.32.0 picks `macos-14` for ARM macOS, which GitHub has retired, so
+  `dist-workspace.toml` picks `macos-15` instead.
 - The binary that `dist` builds, with its own profile (thin LTO), writes
   the same PDFs, byte for byte, as a release build. `dist` builds from
   `Cargo.lock` as it's committed, and CI builds and tests on Ubuntu and

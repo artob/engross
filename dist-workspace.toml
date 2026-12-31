@@ -16,3 +16,7 @@ precise-builds = true
 features = ["cli", "libqpdf"]
 # The licenses of what the binary builds in: the fonts, and qpdf.
 include = ["CREDITS.md", "assets/fonts/OFL-Liberation.txt", "assets/fonts/OFL-LaBelleAurore.txt", "assets/qpdf"]
+
+# GitHub has retired `macos-14`, which dist 0.32.0 picks for ARM macOS.
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
