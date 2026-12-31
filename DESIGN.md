@@ -55,7 +55,10 @@
 - The CLI follows the conventions of [readmer]'s `rust/` directory: Clap and
   Clientele, Clientele's standard flags, and sysexits exit statuses.
 - The options:
-  - `--fill FILE`: placeholder values, from a YAML file.
+  - `--fill FILE`: placeholder values, from a YAML file. A placeholder
+    that the file gives no value (`date of signing:`, `~`, or `null`) is
+    left open, where the existing pipeline fills it in as
+    `userdata: 0x0`. An empty text (`""`) fills it in with nothing.
   - `--set NAME=VALUE`, which repeats: one placeholder value, over any that
     `--fill` gives, so that a script that makes a batch can give each
     document its own values without writing a file for each.
@@ -67,8 +70,7 @@
   - `--check`: list the open placeholders without writing a PDF, and exit
     with 65 (`EX_DATAERR`) if any is open. It warns, without failing,
     about each value from `--fill` that is filled in otherwise than as
-    it's written, such as `8800` as `8800.0`, or no value as
-    `userdata: 0x0`.
+    it's written, such as `8800` as `8800.0`.
 - `ENGROSS_FILL`, `ENGROSS_DATE`, `ENGROSS_AUTHOR`, and `ENGROSS_FONT` give
   the options of the same names. Signing and `--check` have no variables:
   engross loads `.env`, so a variable left there would sign every PDF made

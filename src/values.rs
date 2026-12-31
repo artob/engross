@@ -31,8 +31,8 @@ struct Rewritten {
     path: PathBuf,
     /// The text of the value's placeholder, as the file writes it.
     name: String,
-    /// The value, as the file writes it, unless the file gives no value.
-    written: Option<String>,
+    /// The value, as the file writes it.
+    written: String,
     /// The value, as the filter fills it in.
     filled: String,
 }
@@ -47,19 +47,11 @@ impl fmt::Display for Rewritten {
             ..
         } = self;
         let path = self.path.display();
-        match written {
-            Some(written) => write!(
-                f,
-                "`{path}` gives `{name}` as `{written}`, which is filled in as \
-                 `{filled}`; quote it to fill it in as written"
-            ),
-            None => write!(
-                f,
-                "`{path}` gives `{name}` no value, which is filled in as \
-                 `{filled}`; give it one, or leave it out to leave its \
-                 placeholder open"
-            ),
-        }
+        write!(
+            f,
+            "`{path}` gives `{name}` as `{written}`, which is filled in as \
+             `{filled}`; quote it to fill it in as written"
+        )
     }
 }
 
@@ -77,9 +69,10 @@ impl Values {
     /// number of units: "88,000"
     /// ```
     ///
-    /// The filter fills in a number, a boolean, or no value as Lua writes
-    /// it, which can differ from how the file writes it, as [`crate::check`]
-    /// warns: `8800` as `8800.0`, and no value as `userdata: 0x0`.
+    /// A placeholder whose text the file gives no value (`date of signing:`,
+    /// `~`, or `null`) is left open. The filter fills in a number or a
+    /// boolean as Lua writes it, which can differ from how the file writes
+    /// it, as [`crate::check`] warns: `8800` as `8800.0`.
     ///
     /// # Errors
     ///
@@ -122,7 +115,10 @@ impl Values {
         }
         // The values as the file writes them, to tell which ones the filter
         // fills in otherwise:
-        let written: BTreeMap<String, Option<String>> = if mapping.values().all(Value::is_string) {
+        let written: BTreeMap<String, Option<String>> = if mapping
+            .values()
+            .all(|value| value.is_string() || value.is_null())
+        {
             BTreeMap::new()
         } else {
             serde_saphyr::from_str(text).map_err(|error| error.to_string())?
@@ -130,10 +126,17 @@ impl Values {
         for (name, value) in mapping {
             let key = normalize(&name);
             values.rewritten.remove(&key);
-            if !value.is_string() {
-                let written = written.get(&name).cloned().flatten();
+            // No value leaves the placeholder open, rather than fill it in
+            // as Pandoc gives the filter a null, `userdata: 0x0`:
+            if value.is_null() {
+                values.values.remove(&key);
+                continue;
+            }
+            if !value.is_string()
+                && let Some(written) = written.get(&name).cloned().flatten()
+            {
                 let filled = filled(&value);
-                if written.as_deref() != Some(filled.as_str()) {
+                if written != filled {
                     let path = path.into();
                     let rewritten = Rewritten {
                         path,
@@ -193,15 +196,12 @@ impl Values {
     }
 }
 
-/// Returns the text that the filter fills in for a value that isn't text:
+/// Returns the text that the filter fills in for a number or a boolean:
 /// Lua's `tostring` of the value that Pandoc's `pandoc.json.decode` gives.
 fn filled(value: &Value) -> String {
     match value {
         Value::Number(number) => lua_number(number.as_f64().unwrap_or_default()),
-        Value::Bool(value) => value.to_string(),
-        // Pandoc gives a null as a userdata, which isn't nil, so the filter
-        // fills it in, as this:
-        _ => "userdata: 0x0".into(),
+        value => value.to_string(),
     }
 }
 
@@ -327,11 +327,7 @@ mod tests {
 
     #[test]
     fn warns_about_values_filled_in_otherwise() {
-        let values = from_yaml(
-            "Shares: 8800\nrate: 1.50\nconsent: yes\nagreed: True\n\
-             date of signing:\nnone: ~\n",
-        )
-        .unwrap();
+        let values = from_yaml("Shares: 8800\nrate: 1.50\nconsent: yes\nagreed: True\n").unwrap();
         assert_eq!(
             warnings(&values),
             [
@@ -339,18 +335,23 @@ mod tests {
                  `true`; quote it to fill it in as written",
                 "`values.yaml` gives `consent` as `yes`, which is filled in as \
                  `true`; quote it to fill it in as written",
-                "`values.yaml` gives `date of signing` no value, which is \
-                 filled in as `userdata: 0x0`; give it one, or leave it out to \
-                 leave its placeholder open",
-                "`values.yaml` gives `none` no value, which is filled in as \
-                 `userdata: 0x0`; give it one, or leave it out to leave its \
-                 placeholder open",
                 "`values.yaml` gives `rate` as `1.50`, which is filled in as \
                  `1.5`; quote it to fill it in as written",
                 "`values.yaml` gives `Shares` as `8800`, which is filled in as \
                  `8800.0`; quote it to fill it in as written",
             ]
         );
+    }
+
+    #[test]
+    fn leaves_placeholders_without_a_value_open() {
+        let values = from_yaml("date of signing:\nnone: ~\nunset: null\nempty: \"\"\n").unwrap();
+        assert_eq!(values.to_json(), r#"{"empty":""}"#);
+        assert!(warnings(&values).is_empty());
+
+        // The last value given for a placeholder is the one that counts:
+        let values = from_yaml("Date: one\ndate:\n").unwrap();
+        assert!(values.is_empty());
     }
 
     #[test]

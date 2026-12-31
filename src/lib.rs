@@ -181,8 +181,7 @@ pub fn check(input: &Path, options: &Options) -> Result<Report, Error> {
     };
     // A marker stands in for each value that the filter fills in otherwise
     // than as it's written, to find whether it's filled in at all. Any
-    // value fills in the same placeholders, even a null, so the same ones
-    // are left open.
+    // value fills in the same placeholders, so the same ones are left open.
     let (values, markers) = options.values.to_marked_json();
     let markup = pandoc::markup(input, &assets, &variables, &values)?;
     let warnings = markers
