@@ -7,13 +7,15 @@
   own.
 - Engross makes a single PDF from a single Markdown file. A batch, such as
   one PDF for each row of a table, is for a script around it to make.
-- Milestone 0.1.0 reproduces the existing pipeline for a single document:
-  for the same input, engross writes the same PDF as the existing pipeline
-  does, byte for byte (see "Reproducibility"). To that end, 0.1.0 spawns
-  the same programs, with the same arguments and inputs.
-- After 0.1.0, engross iterates from there toward a fully self-contained
-  Rust implementation, incorporating Typst as a library, and so on, with
-  no external programs to install. `TODO.md` has the planned steps.
+- Version 0.0.1 reproduced the existing pipeline for a single document:
+  for the same input, engross wrote the same PDF as the existing pipeline
+  does, byte for byte (see "Reproducibility"). To that end, it spawned the
+  same programs, with the same arguments and inputs. It was what had been
+  planned as milestone 0.1.0.
+- Since then, engross iterates toward a fully self-contained Rust
+  implementation, with no external programs to install, keeping the same
+  PDFs where it can. Typst is built in already (see "Typst"); `TODO.md`
+  has the planned steps.
 
 ## The existing pipeline
 
@@ -26,6 +28,26 @@
 - Engross and the existing pipeline both have qpdf write each PDF with
   `--deterministic-id`, so that every PDF matches byte for byte, signed
   and with attachments too (see "Reproducibility").
+
+## Typst
+
+- Engross builds in Typst as a library, at 0.15.1, the version that the
+  existing pipeline runs, in place of the `typst` program. It does what
+  that program does with the same options: it looks among the same fonts,
+  in the same order (the system's, then those that Typst embeds, then the
+  bundled ones), resolves files from the same root (the current
+  directory), writes the PDF with the same settings, and reports warnings
+  and errors as the program writes them. The PDFs are the same, byte for
+  byte.
+- A PDF also depends on the versions of the crates that Typst builds on,
+  such as the compressor, `zlib-rs`. So `Cargo.lock` resolves them as
+  `typst-cli` 0.15.1's own `Cargo.lock` does, which is how the `typst`
+  program is built; engross is to be built and installed with `--locked`.
+  Only `url` and `anstyle` differ, which engross's other dependencies
+  require newer, and which don't go into a PDF.
+- Unlike the program, engross reads none of Typst's environment variables,
+  such as `TYPST_FONT_PATHS` or `SOURCE_DATE_EPOCH`, and doesn't download
+  packages, which none of its templates import.
 
 ## Command-line interface
 
@@ -105,12 +127,13 @@ by building synthetic drafts twice with the existing pipeline:
   quoted, or given with `--set`, to fill it in as written; `--check` warns
   about it.
 - An unquoted whole number in `--fill` is filled in as a decimal, `8800`
-  as `8800.0`, since the filter gets numbers as decimals. 0.1.0 keeps
-  this, to give the same PDFs; a value can be quoted, or given with
-  `--set`, which gives text.
-- Besides its input, a PDF depends on the versions of the programs, on the
-  fonts installed on the system, and on anything else that goes into it,
-  such as a Git revision or the date of signing. A comparison has to hold
-  all of these the same.
+  as `8800.0`, since the filter gets numbers as decimals. Engross keeps
+  this for now, to give the same PDFs; a value can be quoted, or given
+  with `--set`, which gives text.
+- Besides its input, a PDF depends on the versions of the programs and of
+  the crates that engross is built with (see "Typst"), on the fonts
+  installed on the system, and on anything else that goes into it, such
+  as a Git revision or the date of signing. A comparison has to hold all
+  of these the same.
 
 [readmer]: https://github.com/artob/readmer

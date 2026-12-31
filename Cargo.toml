@@ -43,6 +43,17 @@ serde_json = "1"
 tempfile = "3"
 thiserror = { version = "2", default-features = false }
 tracing = { version = "0.1", default-features = false }
+# Typst, at the version of the `typst` program whose PDFs engross gives.
+# `Cargo.lock` resolves its dependencies as `typst-cli`'s does (DESIGN.md).
+typst = "=0.15.1"
+typst-kit = { version = "=0.15.1", default-features = false, features = [
+    "datetime",
+    "embedded-fonts",
+    "emit-diagnostics",
+    "scan-fonts",
+] }
+typst-layout = "=0.15.1"
+typst-pdf = "=0.15.1"
 
 [[bin]]
 name = "engross"

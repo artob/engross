@@ -1,21 +1,12 @@
 # Task Backlog & Scratchpad
 
-## 0.1.0: Reproduce the existing pipeline
-
-Each option was checked against the existing pipeline, outside this
-repository, and gives the same PDFs, byte for byte.
-
-- Release 0.1.0.
-
-## After 0.1.0
+## After 0.0.1
 
 The order is a proposal. Each step keeps the output the same as before it
 where it can, and the parity check says where it can't.
 
 - Fill in an unquoted whole number from `--fill` as it's written, not as
   a decimal (`8800`, not `8800.0`).
-- Use Typst as a library, at a fixed version, in place of the `typst`
-  program.
 - Parse the Markdown and write the Typst markup in Rust, in place of Pandoc
   and the Lua filter. Escaping Typst's markup is the main risk here.
 - Sign and join PDFs in Rust, in place of `qpdf`.

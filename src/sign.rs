@@ -5,7 +5,7 @@
 use crate::{Error, assets::Assets, font, qpdf, typst};
 use jiff::civil::Date;
 use serde_json::Value;
-use std::{ffi::OsString, fmt, fs, path::Path};
+use std::{fmt, fs, path::Path};
 
 /// The fonts to set the caption and the date of a signature in, the first
 /// of them that the system has, or else the document's font.
@@ -35,22 +35,21 @@ impl fmt::Display for Signing {
     }
 }
 
-/// Signs the PDF file `pdf`, which `typst` compiled from `markup`, for the
+/// Signs the PDF file `pdf`, which Typst compiled as `document`, for the
 /// party `name`: draws the name in handwriting over the rule of each
 /// signature block whose "Signature:" is a placeholder and whose "Name:" is
 /// the name, and writes the date on the block's "Date:" blank. The
 /// signature is a page of its own, which `qpdf` lays over the PDF, which is
 /// otherwise as it was.
 pub(crate) fn sign(
-    markup: &str,
-    fonts: &[OsString],
+    document: &typst::Document,
     assets: &Assets,
     pdf: &Path,
     name: &str,
     date: Date,
     document_font: &str,
 ) -> Result<Signing, Error> {
-    let marks = typst::eval(markup, fonts, "query(<sign-here>).map(mark => mark.value)")?;
+    let marks = typst::query(document, "sign-here")?;
     let marks: Vec<Value> = marks
         .as_array()
         .into_iter()
@@ -62,7 +61,7 @@ pub(crate) fn sign(
         return Ok(Signing::NothingToSign { name: name.into() });
     }
 
-    let system_fonts = font::system_fonts()?;
+    let system_fonts = font::system_fonts();
     let sans = SANS_FONTS
         .iter()
         .find(|font| system_fonts.iter().any(|system| system == *font))

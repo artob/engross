@@ -47,7 +47,8 @@ pub enum Error {
         source: io::Error,
     },
 
-    /// A program that engross runs failed, and wrote this to stderr.
+    /// A program that engross runs failed, and wrote this to stderr; or
+    /// Typst failed, and reported this, as the `typst` program would.
     #[error("`{program}` failed:\n{log}")]
     Failed { program: &'static str, log: String },
 }

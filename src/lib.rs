@@ -2,9 +2,9 @@
 
 //! Engross converts Markdown into legal PDFs.
 //!
-//! [`typeset`] makes a single PDF from a single Markdown file, with Pandoc
-//! and Typst, which have to be installed. The `engross` command-line
-//! program is a thin wrapper around this library.
+//! [`typeset`] makes a single PDF from a single Markdown file, with Pandoc,
+//! which has to be installed, and Typst, which is built in. The `engross`
+//! command-line program is a thin wrapper around this library.
 
 mod assets;
 mod attach;
@@ -102,8 +102,8 @@ impl fmt::Display for Report {
 /// # Errors
 ///
 /// Returns an error if the output would overwrite the input, if the input
-/// can't be read or the output written, or if a program that engross runs
-/// is missing or fails.
+/// can't be read or the output written, if a program that engross runs is
+/// missing or fails, or if Typst fails.
 pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report, Error> {
     if output == input {
         return Err(Error::OutputIsInput(output.into()));
@@ -111,7 +111,7 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
     readable(input)?;
     let attachments = attach::attachments(input)?;
     let assets = Assets::write().map_err(Error::Temporary)?;
-    let font = font::choose(options.font.as_deref())?;
+    let font = font::choose(options.font.as_deref());
 
     info!("Converting `{}` with Pandoc...", input.display());
     let revision = git::revision(input);
@@ -124,9 +124,10 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
     let mut log = markup.log;
 
     info!("Compiling `{}` with Typst...", output.display());
-    let fonts = typst::font_options(&assets, font.system);
+    let fonts = typst::fonts(&assets, font.system);
     let pdf = assets.dir().join("document.pdf");
-    log.extend(typst::compile(&markup.text, &fonts, &pdf)?);
+    let (document, warnings) = typst::compile(&markup.text, &fonts, &pdf)?;
+    log.extend(warnings);
 
     let signing = match &options.signer {
         None => None,
@@ -135,13 +136,7 @@ pub fn typeset(input: &Path, output: &Path, options: &Options) -> Result<Report,
             info!("Signing `{}` for {name}...", output.display());
             let date = options.date.unwrap_or_else(today);
             Some(sign::sign(
-                &markup.text,
-                &fonts,
-                &assets,
-                &pdf,
-                name,
-                date,
-                &font.name,
+                &document, &assets, &pdf, name, date, &font.name,
             )?)
         },
     };
