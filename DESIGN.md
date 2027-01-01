@@ -184,9 +184,12 @@
 - A release is self-contained: it's built with the `libqpdf` feature, so
   that it needs nothing installed, and each archive carries `CREDITS.md`
   and the licenses of what the binary builds in, the fonts' and qpdf's.
-  Each target builds on a runner of its own, as libqpdf's C++ needs. dist
-  0.32.0 picks `macos-14` for ARM macOS, which GitHub has retired, so
-  `dist-workspace.toml` picks `macos-15` instead.
+  Linux and Windows each build on a runner of their own, as libqpdf's C++
+  needs. Both macOS targets build on the ARM `macos-15`, whose toolchain
+  builds x86-64 as readily: x86-64 took 16 minutes on `macos-15-intel`,
+  and held up every release for it, but takes 6 there. dist 0.32.0 picks
+  `macos-14` for ARM macOS, which GitHub has retired, and `macos-15-intel`
+  for x86-64, so `dist-workspace.toml` picks `macos-15` for both.
 - A release is published to crates.io too, once its GitHub release is
   made, by a publish job of dist's (`.github/workflows/publish-crates.yml`)
   with trusted publishing: crates.io trusts `release.yml` in this

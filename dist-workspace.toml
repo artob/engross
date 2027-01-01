@@ -20,6 +20,9 @@ features = ["cli", "libqpdf"]
 # The licenses of what the binary builds in: the fonts, and qpdf.
 include = ["CREDITS.md", "etc/assets/fonts/OFL-Liberation.txt", "etc/assets/fonts/OFL-LaBelleAurore.txt", "etc/assets/qpdf"]
 
-# GitHub has retired `macos-14`, which dist 0.32.0 picks for ARM macOS.
+# GitHub has retired `macos-14`, which dist 0.32.0 picks for ARM macOS. x86-64
+# macOS cross-compiles there too, in well under half the time that it takes
+# on `macos-15-intel`.
 [dist.github-custom-runners]
 aarch64-apple-darwin = "macos-15"
+x86_64-apple-darwin = "macos-15"
