@@ -5,7 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.0.5 - 2027-01-01
+### Added
+- Publish releases to Homebrew, for `brew install artob/tap/engross`
+- Agent skill, for `npx skills add artob/engross`
 ### Changed
 - Exit with 65 when `--sign` signs nothing, with something open or no
   signature block for the party, rather than with 0
