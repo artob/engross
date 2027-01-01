@@ -218,6 +218,11 @@
   dist's, Homebrew had it 12 minutes after. A prerelease isn't published.
   The workflow can be run by hand, for a release that the tap missed, as
   can `bump.yml`.
+- A failed release runs its failed jobs once more by itself
+  (`.github/workflows/retry-release.yml`), as the tap's `bump.yml` does
+  (`retry.yml`): most failures pass, as when a runner failed to upload the
+  ARM macOS archive of 0.0.5, and a release would otherwise wait for
+  someone to notice. A second failure stands.
 - The crate holds only what building and testing engross takes, with its
   license, its credits, its changes, and its README (`include` in
   `Cargo.toml`): not the repository's workflows, tooling, or notes, nor
