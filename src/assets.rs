@@ -1,7 +1,7 @@
 // This is free and unencumbered software released into the public domain.
 
 //! The signature template and the fonts that engross hands to Typst,
-//! built into the binary from `assets/`. The document template is built
+//! built into the binary from `etc/assets/`. The document template is built
 //! into the markup instead (`markdown/mod.rs`).
 
 use std::{
@@ -12,30 +12,30 @@ use tempfile::TempDir;
 
 /// The files to write, by their paths in the temporary directory.
 const FILES: &[(&str, &[u8])] = &[
-    ("signature.typ", include_bytes!("../assets/signature.typ")),
+    ("signature.typ", include_bytes!("../etc/assets/signature.typ")),
     (
         "fonts/LaBelleAurore.ttf",
-        include_bytes!("../assets/fonts/LaBelleAurore.ttf"),
+        include_bytes!("../etc/assets/fonts/LaBelleAurore.ttf"),
     ),
     (
         "fonts/LiberationSerif-Bold.ttf",
-        include_bytes!("../assets/fonts/LiberationSerif-Bold.ttf"),
+        include_bytes!("../etc/assets/fonts/LiberationSerif-Bold.ttf"),
     ),
     (
         "fonts/LiberationSerif-BoldItalic.ttf",
-        include_bytes!("../assets/fonts/LiberationSerif-BoldItalic.ttf"),
+        include_bytes!("../etc/assets/fonts/LiberationSerif-BoldItalic.ttf"),
     ),
     (
         "fonts/LiberationSerif-Italic.ttf",
-        include_bytes!("../assets/fonts/LiberationSerif-Italic.ttf"),
+        include_bytes!("../etc/assets/fonts/LiberationSerif-Italic.ttf"),
     ),
     (
         "fonts/LiberationSerif-Regular.ttf",
-        include_bytes!("../assets/fonts/LiberationSerif-Regular.ttf"),
+        include_bytes!("../etc/assets/fonts/LiberationSerif-Regular.ttf"),
     ),
 ];
 
-/// The font that is bundled in `assets/fonts`.
+/// The font that is bundled in `etc/assets/fonts`.
 pub(crate) const BUNDLED_FONT: &str = "Liberation Serif";
 
 /// A temporary directory with the assets written out in it, which is

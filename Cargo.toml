@@ -14,6 +14,18 @@ repository = "https://github.com/artob/engross"
 license = "Unlicense"
 keywords = ["markdown"]
 categories = ["command-line-utilities", "template-engine", "text-processing"]
+# The published crate holds, besides `Cargo.toml` and `Cargo.lock`, what
+# building and testing engross takes, its license, credits, changes, and
+# README; not the repository's tooling or notes (DESIGN.md).
+include = [
+    "/src/",
+    "/etc/assets/",
+    "/tests/",
+    "/CHANGES.md",
+    "/CREDITS.md",
+    "/README.md",
+    "/UNLICENSE",
+]
 publish = true
 
 [features]

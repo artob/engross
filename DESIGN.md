@@ -184,6 +184,10 @@
   with trusted publishing: crates.io trusts `release.yml` in this
   repository, which it checks by the workflow's OpenID Connect token, so
   that no crates.io token is stored. A prerelease isn't published.
+- The crate holds only what building and testing engross takes, with its
+  license, its credits, its changes, and its README (`include` in
+  `Cargo.toml`): not the repository's workflows, tooling, or notes, nor
+  `DESIGN.md`. What the crate's users need to know belongs in `README.md`.
 - The binary that `dist` builds, with its own profile (thin LTO), writes
   the same PDFs, byte for byte, as a release build. `dist` builds from
   `Cargo.lock` as it's committed, and CI builds and tests on Ubuntu and
@@ -192,13 +196,13 @@
 ## Assets
 
 - Engross carries its own copies of the Typst templates and the fonts, in
-  `assets/`. They are built into the binary. The document template goes
+  `etc/assets/`. They are built into the binary. The document template goes
   into the markup; the signature template and the fonts are written to a
   temporary directory for Typst to read.
 - The templates differ from the existing pipeline's only in their
   comments. The PDFs are the same.
 - The fonts, Liberation Serif and La Belle Aurore, are under the SIL Open
-  Font License 1.1 (`assets/fonts/OFL-*.txt`), and `CREDITS.md` credits
+  Font License 1.1 (`etc/assets/fonts/OFL-*.txt`), and `CREDITS.md` credits
   them. They leave engross's own license, the Unlicense, as it is: they're
   assets that the binary carries, and a document can be set in another
   font altogether.

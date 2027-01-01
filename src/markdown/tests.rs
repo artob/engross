@@ -4,7 +4,7 @@
 //! Markdown files in `tests/markup/`. Next to each is the markup that
 //! Pandoc 3.13 and the Lua filter of engross 0.0.1 gave for it, with the
 //! values below, and with the template in `tests/markup/template.typ`,
-//! which stands in for `assets/document.typ`.
+//! which stands in for `etc/assets/document.typ`.
 
 use super::{Variables, ast, markup_with, read::read};
 use crate::Error;

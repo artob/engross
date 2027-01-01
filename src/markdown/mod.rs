@@ -22,7 +22,7 @@ use std::{collections::BTreeMap, fs, path::Path};
 use write::Wrap;
 
 /// The template, with the Typst functions that the filter calls.
-const TEMPLATE: &str = include_str!("../../assets/document.typ");
+const TEMPLATE: &str = include_str!("../../etc/assets/document.typ");
 
 /// The Typst markup of a document, and what the filter found in it.
 #[derive(Debug, Default)]
