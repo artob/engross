@@ -223,18 +223,21 @@
 ## Agent skill
 
 - `skills/engross/` is an [Agent Skill][agentskills] that teaches an agent
-  to install engross from the latest release, to write drafts in its
-  conventions, and to check, fill in, make, and sign PDFs. `SKILL.md`
-  covers installing and running engross; `references/drafts.md`, which an
-  agent reads before it writes or edits a draft, the conventions.
+  to install engross, with Homebrew or from the latest release, to write
+  drafts in its conventions, and to check, fill in, make, and sign PDFs.
+  `SKILL.md` covers installing and running engross; `references/drafts.md`,
+  which an agent reads before it writes or edits a draft, the conventions.
 - `npx skills add artob/engross` installs it, since the skills CLI finds a
   skill in `skills/` by default, and skill directories that take a GitHub
   repository list it from there. The CLI copies the skill's directory
   alone. A `SKILL.md` at the top of the repository would make the whole
   repository the skill's directory, for the CLI to copy into each install.
   The crate leaves it out.
-- The skill installs a release's binary, with the user's approval, checked
-  against its checksum, and names `cargo install` as the other way.
+- The skill installs engross with the user's approval: with Homebrew, if
+  they have it, on a Mac with Apple silicon or on Linux, where the tap has
+  bottles, since Homebrew puts engross on the `PATH` and keeps it up to
+  date; and otherwise a release's binary, checked against its checksum.
+  It names `cargo install` as the other way.
 - An agent signs only for a party who has told it to sign for them: a
   signature binds, and `--sign` draws one.
 - What the skill says of engross was tried with the 0.0.4 release: each

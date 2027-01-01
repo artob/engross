@@ -23,10 +23,19 @@ is fit for its purpose is for the user, and their counsel, to decide.
 engross --version
 ```
 
-If it's missing, ask for the user's approval, then install the latest
-release, which needs nothing else installed. On macOS and Linux, this
-downloads the archive for the platform into a temporary directory, checks
-its checksum, and installs the binary into `~/.local/bin`:
+If it's missing, ask for the user's approval, then install it. Where the
+user has Homebrew (`command -v brew`), on a Mac with Apple silicon or on
+Linux, install it with Homebrew, which puts it on the `PATH`:
+
+```bash
+brew install artob/tap/engross
+```
+
+Otherwise, and on an Intel Mac, where Homebrew would build it from source,
+install the latest release, which needs nothing else installed. On macOS
+and Linux, this downloads the archive for the platform into a temporary
+directory, checks its checksum, and installs the binary into
+`~/.local/bin`:
 
 ```bash
 (
