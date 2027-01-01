@@ -1,18 +1,17 @@
-# Publishes a release to Homebrew, as one of dist's publish jobs, which
-# `release.yml` runs once the GitHub release is made. It asks the tap,
-# artob/homebrew-tap, for it by pushing it a branch named
+# Publishes a release to Homebrew. As soon as a version is tagged, it asks
+# the tap, artob/homebrew-tap, for it, by pushing it a branch named
 # `bump/engross/VERSION`, with the tap's deploy key that the
-# `HOMEBREW_TAP_DEPLOY_KEY` secret holds; the tap's `bump.yml` then bumps
-# the formula, builds and tests its bottles, and publishes them. It can
-# also be run by hand, for a release that the tap missed.
+# `HOMEBREW_TAP_DEPLOY_KEY` secret holds. The tap's `bump.yml` then bumps
+# the formula and builds and tests its bottles while `release.yml` builds
+# the release, and publishes them once the GitHub release is published. A
+# prerelease isn't published, as dist publishes none to crates.io either.
+# It can also be run by hand, for a release that the tap missed.
 name: Publish to Homebrew
 
 on:
-  workflow_call:
-    inputs:
-      plan:
-        required: true
-        type: string
+  push:
+    tags:
+      - '**[0-9]+.[0-9]+.[0-9]+*'
   workflow_dispatch:
     inputs:
       tag:
@@ -23,6 +22,11 @@ on:
 jobs:
   publish:
     name: Publish to Homebrew
+    # Only a release's tag, such as `0.0.5`, of those that `release.yml`
+    # builds a release for.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !contains(github.ref_name, '-')
     runs-on: ubuntu-22.04
     # The push needs only the deploy key.
     permissions: {}
@@ -30,7 +34,7 @@ jobs:
       - name: Ask the tap for the release
         env:
           DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
-          VERSION: ${{ inputs.tag || fromJson(inputs.plan).announcement_tag }}
+          VERSION: ${{ inputs.tag || github.ref_name }}
           TAP: git@github.com:artob/homebrew-tap.git
           # GitHub's SSH host key, as `https://api.github.com/meta` gives it.
           KNOWN_HOST: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl

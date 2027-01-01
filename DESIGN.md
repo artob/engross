@@ -203,17 +203,21 @@
   instead, on macOS 15 on ARM, whose bottles serve later macOS too, and on
   Linux on ARM and x86-64: the platforms of Homebrew's Tier 1. It builds
   none for macOS on x86-64, for which Homebrew builds none either.
-- A release asks the tap for itself by a publish job of dist's
-  (`.github/workflows/publish-homebrew.yml`), which pushes the tap a branch
+- A version asks the tap for itself as soon as it's tagged
+  (`.github/workflows/publish-homebrew.yml`), by pushing the tap a branch
   named `bump/engross/VERSION`, with a deploy key of the tap's that the
   `HOMEBREW_TAP_DEPLOY_KEY` secret holds; a deploy key is the only one of
   GitHub's credentials for one repository to push to another that needs
   no personal token. The tap's `bump.yml` then bumps the formula on that
-  branch, builds and tests its bottles, publishes them with attestations
-  to GitHub Packages, and pushes the result to its `master`, so that its
-  `master` never has a version without bottles. A prerelease isn't
-  published. The job can be run by hand, for a release that the tap
-  missed, as can `bump.yml`.
+  branch, from the tag's source, and builds and tests its bottles while
+  `release.yml` builds the release. Once the GitHub release is published,
+  and not before, it publishes the bottles with attestations to GitHub
+  Packages and pushes the result to its `master`, so that its `master`
+  never has a version without bottles, nor one that failed to release.
+  Asked for only once the GitHub release was made, as a publish job of
+  dist's, Homebrew had it 12 minutes after. A prerelease isn't published.
+  The workflow can be run by hand, for a release that the tap missed, as
+  can `bump.yml`.
 - The crate holds only what building and testing engross takes, with its
   license, its credits, its changes, and its README (`include` in
   `Cargo.toml`): not the repository's workflows, tooling, or notes, nor

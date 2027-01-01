@@ -11,9 +11,9 @@ installers = []
 targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
 install-path = "CARGO_HOME"
 install-updater = false
-# Publish each release to crates.io (`publish-crates.yml`) and to Homebrew
-# (`publish-homebrew.yml`) too.
-publish-jobs = ["./publish-crates", "./publish-homebrew"]
+# Publish each release to crates.io too (`publish-crates.yml`). Homebrew's
+# is asked for when the version is tagged (`publish-homebrew.yml`).
+publish-jobs = ["./publish-crates"]
 precise-builds = true
 # The releases build in qpdf's library, so that they need nothing installed.
 features = ["cli", "libqpdf"]
