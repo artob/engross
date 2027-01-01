@@ -25,27 +25,31 @@
 ## ✨ Features
 
 - Available both as the command-line tool [`engross`] and a Rust library.
-- Lays out a Markdown draft as standard company paperwork: US Letter, a
-  Times-like face, numbered clauses, signature blocks, and exhibits.
-- Fills in `[bracketed]` placeholders from a YAML file or the command line,
-  and marks a PDF as a draft while any placeholder is still open.
-- Signs for a party, with their name in handwriting and the date, or leaves
-  fields for an e-signature service to fill in.
+- Lays out a Markdown draft as standard US company paperwork.
+- Fills in `[bracketed]` placeholders, and marks the PDF as a draft until then.
+- Signs for a party in handwriting, or leaves fields for e-signature services.
 - Attaches other PDFs after the document's own pages, such as exhibits.
 - Writes the same PDF, byte for byte, from the same draft, every time.
-- Self-contained: [Typst] is built in, and in the release binaries, [qpdf]
-  too, so that they need nothing else installed.
+- Self-contained: [Typst] is built in, as is [qpdf] in the release binaries.
 - Comes with an [agent skill] for Claude Code, Codex, Cursor, and others.
 - Cuts red tape: 100% free and unencumbered public domain software.
 
 ## 🛠️ Prerequisites
 
-- Nothing, for the [release binaries](#downloading-release-tarballs)
+- No prerequisites for the [release binaries](#downloading-release-tarballs)
 - To build from source: [Rust] 1.100+ and a C toolchain,
   and a C++20 compiler for the `libqpdf` feature
 - To sign or attach, if built without the `libqpdf` feature: [qpdf]
 
 ## ⬇️ Installation
+
+### Installation of the Agent Skill
+
+#### Installation via [skills]
+
+```bash
+npx skills add artob/engross
+```
 
 ### Installation of the CLI
 
@@ -55,11 +59,18 @@
 cargo binstall -y engross
 ```
 
+<details>
+<summary>Installation via mise</summary>
+
 #### Installation via [mise]
 
 ```bash
 mise use -g github:artob/engross
 ```
+</details>
+
+<details>
+<summary>Installation via Cargo</summary>
 
 #### Installation via [Cargo]
 
@@ -73,6 +84,10 @@ built with qpdf's library in it:
 ```bash
 cargo install engross --locked --features=libqpdf
 ```
+</details>
+
+<details>
+<summary>Downloading Release Tarballs</summary>
 
 #### Downloading Release Tarballs
 
@@ -83,14 +98,7 @@ wget https://github.com/artob/engross/releases/download/0.0.4/engross-x86_64-app
 wget https://github.com/artob/engross/releases/download/0.0.4/engross-x86_64-pc-windows-msvc.zip
 wget https://github.com/artob/engross/releases/download/0.0.4/engross-x86_64-unknown-linux-gnu.tar.xz
 ```
-
-### Installation of the Agent Skill
-
-#### Installation via [skills]
-
-```bash
-npx skills add artob/engross
-```
+</details>
 
 ### Installation of the Library
 
@@ -101,6 +109,16 @@ npx skills add artob/engross
 
 ```bash
 cargo add engross
+```
+</details>
+
+<details>
+<summary>Installation from GitHub</summary>
+
+#### Installation from [GitHub]
+
+```bash
+cargo add engross --git https://github.com/artob/engross.git
 ```
 </details>
 
@@ -292,7 +310,7 @@ reference] covers each of these conventions in full.
 | Feature | Summary |
 | ------- | ------- |
 | `cli` | The `engross` command-line program (a default feature) |
-| `libqpdf` | qpdf's library, built in, in place of the `qpdf` program (takes a C++20 compiler) |
+| `libqpdf` | qpdf's library, built in, in place of the `qpdf` program (requires a C++20 compiler) |
 
 ## 👨‍💻 Development
 
@@ -313,6 +331,7 @@ git clone https://github.com/artob/engross.git
 [agent skill's reference]: https://github.com/artob/engross/blob/master/skills/engross/references/drafts.md
 
 [Crates.io]: https://crates.io/crates/engross
+[GitHub]: https://github.com/artob/engross
 
 [Cargo]: https://rustup.rs
 [Cargo Binstall]: https://crates.io/crates/cargo-binstall
