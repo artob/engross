@@ -102,11 +102,11 @@ mise use -g github:artob/engross
 #### Downloading Release Tarballs
 
 ```bash
-wget https://github.com/artob/engross/releases/download/0.0.5/engross-aarch64-apple-darwin.tar.xz
-wget https://github.com/artob/engross/releases/download/0.0.5/engross-aarch64-unknown-linux-gnu.tar.xz
-wget https://github.com/artob/engross/releases/download/0.0.5/engross-x86_64-apple-darwin.tar.xz
-wget https://github.com/artob/engross/releases/download/0.0.5/engross-x86_64-pc-windows-msvc.zip
-wget https://github.com/artob/engross/releases/download/0.0.5/engross-x86_64-unknown-linux-gnu.tar.xz
+wget https://github.com/artob/engross/releases/download/0.0.6/engross-aarch64-apple-darwin.tar.xz
+wget https://github.com/artob/engross/releases/download/0.0.6/engross-aarch64-unknown-linux-gnu.tar.xz
+wget https://github.com/artob/engross/releases/download/0.0.6/engross-x86_64-apple-darwin.tar.xz
+wget https://github.com/artob/engross/releases/download/0.0.6/engross-x86_64-pc-windows-msvc.zip
+wget https://github.com/artob/engross/releases/download/0.0.6/engross-x86_64-unknown-linux-gnu.tar.xz
 ```
 </details>
 

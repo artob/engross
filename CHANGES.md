@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.0.6 - 2027-01-01
+### Changed
+- Publish releases sooner: the x86-64 macOS archive builds on ARM macOS,
+  and Homebrew's bottles build while the release does
+
 ## 0.0.5 - 2027-01-01
 ### Added
 - Publish releases to Homebrew, for `brew install artob/tap/engross`
