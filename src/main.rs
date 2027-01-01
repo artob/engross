@@ -67,6 +67,12 @@ pub enum ProgramError {
     #[error("`{input}` has {count} open {}", if *.count == 1 { "placeholder" } else { "placeholders" })]
     Open { input: Utf8PathBuf, count: usize },
 
+    #[error("`{input}` has {count} open {}, so it isn't signed", if *.count == 1 { "placeholder" } else { "placeholders" })]
+    NotSigned { input: Utf8PathBuf, count: usize },
+
+    #[error("`{input}` has no signature block for {name} to sign")]
+    NothingToSign { input: Utf8PathBuf, name: String },
+
     #[error(transparent)]
     Io(#[from] io::Error),
 }
@@ -90,6 +96,8 @@ impl From<&ProgramError> for SysexitsError {
                 _ => EX_SOFTWARE,
             },
             ProgramError::Open { .. } => EX_DATAERR,
+            ProgramError::NotSigned { .. } => EX_DATAERR,
+            ProgramError::NothingToSign { .. } => EX_DATAERR,
             ProgramError::Io(error) => error.into(),
         }
     }
@@ -113,8 +121,9 @@ pub fn main() -> SysexitsError {
 ///
 /// # Errors
 ///
-/// Returns errors for conflicting paths, an unreadable input, or a failed
-/// conversion.
+/// Returns errors for conflicting paths, an unreadable input, a failed
+/// conversion, open placeholders with `--check`, or `--sign` signing
+/// nothing.
 pub fn run() -> Result<(), ProgramError> {
     // Load environment variables from `.env`:
     clientele::dotenv().ok();
@@ -191,7 +200,19 @@ pub fn run() -> Result<(), ProgramError> {
         eprintln!("{line}");
     }
     eprintln!("{output}: {report}");
-    Ok(())
+
+    // Fail if `--sign` signed nothing, having written the PDF all the same,
+    // so that a script doesn't take an unsigned PDF for a signed one:
+    match report.signing {
+        Some(engross::Signing::Draft) => Err(ProgramError::NotSigned {
+            input,
+            count: report.open.len(),
+        }),
+        Some(engross::Signing::NothingToSign { name }) => {
+            Err(ProgramError::NothingToSign { input, name })
+        },
+        _ => Ok(()),
+    }
 }
 
 /// Parses a `NAME=VALUE` setting of `--set`.

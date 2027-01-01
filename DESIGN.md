@@ -137,7 +137,15 @@
     document its own values without writing a file for each.
   - `--sign NAME`: sign for that party. `--date YYYY-MM-DD`: the date of
     signing, which is otherwise today's, in the local time zone (as `TZ`
-    or the system gives it).
+    or the system gives it). If it signs nothing, since something is open
+    or no signature block is for the party to sign, engross writes the PDF
+    all the same, unsigned, reports `not signed` or `nothing to sign for
+    NAME`, and exits with 65 (`EX_DATAERR`): a script that signs checks
+    the exit status, not the report, and must not take the PDF for a
+    signed one. It writes the PDF so as not to leave an older one in its
+    place. The library reports what came of signing (`Report::signing`)
+    without failing, and leaves the decision to its caller. A draft made
+    without `--sign` exits with 0, since drafts are what it's for.
   - `--author NAME` and `--font NAME`. A PDF names no author unless one is
     given.
   - `--check`: list the open placeholders without writing a PDF, and exit
@@ -211,7 +219,10 @@
 - An agent signs only for a party who has told it to sign for them: a
   signature binds, and `--sign` draws one.
 - What the skill says of engross was tried with the 0.0.4 release: each
-  command, report, exit status, and convention that it names.
+  command, report, exit status, and convention that it names, but for
+  `--sign` exiting with 65 when it signs nothing, which is newer than
+  0.0.4 (where it exits with 0). The skill has an agent check the report
+  as well, which holds with either.
 
 ## README
 

@@ -104,8 +104,10 @@ C++20 compiler too.
      `nothing open`: no placeholder is open in the draft.
    - `N to sign`: the PDF has N fields for an e-signature service, such as
      a signature and a date: fields, not signers.
-   - `signed for NAME on DATE`, or `nothing to sign for NAME`: what came of
-     `--sign`. The latter still exits with 0.
+   - `signed for NAME on DATE`, `not signed`, or `nothing to sign for NAME`:
+     what came of `--sign`. `not signed` means that something is still open.
+     After either of the last two, engross exits with 65, though it writes
+     the PDF.
    - `N pages attached`: pages of other PDFs, after the document's own.
 6. Look at the PDF if you can, and tell the user what's still open.
 
@@ -121,6 +123,8 @@ and whose `Signature:` is a placeholder: it draws NAME in handwriting over
 the block's rule, writes the date on its `Date:` blank, and notes "Signed
 electronically" and the date. `--date YYYY-MM-DD` gives the date, which is
 otherwise today's. A run signs for one party; other blocks stay blank.
+Nothing is signed while anything is open: fill in every placeholder, and
+delete every drafting note, first.
 
 ```bash
 engross --fill values.yaml --sign "Ada Lovelace" contract.md -o signed.pdf
@@ -128,7 +132,9 @@ engross --fill values.yaml --sign "Ada Lovelace" contract.md -o signed.pdf
 
 A signature binds the party it names. Sign only for a party who has told
 you, in so many words, to sign for them; never on your own initiative, nor
-for anyone else. Then check that the report says `signed for NAME`.
+for anyone else. Then check that engross exits with 0, and that the report
+says `signed for NAME`: if it signs nothing, it writes the PDF unsigned,
+and exits with 65.
 
 A signature block with `{{signature}}` fields is for an e-signature service
 instead, which finds the invisible markers in the PDF and places its fields
@@ -144,7 +150,8 @@ there. Engross doesn't sign those.
   the options of the same names. Engross reads them from a `.env` file in
   the working directory too.
 - Exit statuses: 0, done; 2 or 64, bad usage; 65, bad input (open
-  placeholders with `--check`, invalid YAML in the values or the front
-  matter, or wrong `{{markers}}`); 66, a missing input or attachment; 69,
-  `qpdf` missing (in a build from source); 73, the PDF can't be written.
+  placeholders with `--check`, `--sign` signing nothing, invalid YAML in
+  the values or the front matter, or wrong `{{markers}}`); 66, a missing
+  input or attachment; 69, `qpdf` missing (in a build from source); 73,
+  the PDF can't be written.
   The error on stderr says what's wrong.
