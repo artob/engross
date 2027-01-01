@@ -53,29 +53,19 @@ npx skills add artob/engross
 
 ### Installation of the CLI
 
-#### Installation via [Cargo Binstall]
-
-```bash
-cargo binstall -y engross
-```
-
-<details>
-<summary>Installation via Homebrew</summary>
-
 #### Installation via [Homebrew]
 
 ```bash
 brew install artob/tap/engross
 ```
-</details>
 
 <details>
-<summary>Installation via mise</summary>
+<summary>Installation via Cargo Binstall</summary>
 
-#### Installation via [mise]
+#### Installation via [Cargo Binstall]
 
 ```bash
-mise use -g github:artob/engross
+cargo binstall -y engross
 ```
 </details>
 
@@ -93,6 +83,16 @@ built with qpdf's library in it:
 
 ```bash
 cargo install engross --locked --features=libqpdf
+```
+</details>
+
+<details>
+<summary>Installation via mise</summary>
+
+#### Installation via [mise]
+
+```bash
+mise use -g github:artob/engross
 ```
 </details>
 
