@@ -12,7 +12,7 @@ readme = "README.md"
 #homepage = "https://github.com/artob/engross"
 repository = "https://github.com/artob/engross"
 license = "Unlicense"
-keywords = ["markdown"]
+keywords = ["markdown", "pdf", "typst", "legal", "contracts"]
 categories = ["command-line-utilities", "template-engine", "text-processing"]
 # The published crate holds, besides `Cargo.toml` and `Cargo.lock`, what
 # building and testing engross takes, its license, credits, changes, and

@@ -4,6 +4,7 @@
 [![Compatibility](https://img.shields.io/badge/rust-1.100%2B-blue)](https://endoflife.date/rust)
 [![Package on Crates.io](https://img.shields.io/crates/v/engross)](https://crates.io/crates/engross)
 [![Documentation](https://img.shields.io/docsrs/engross?label=docs.rs)](https://docs.rs/engross)
+[![Agent Skill on skills.sh](https://skills.sh/b/artob/engross)](https://skills.sh/artob/engross)
 
 **Engross converts Markdown into legal PDFs, ready to sign, akin to Stripe Atlas paperwork.**
 
