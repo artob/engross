@@ -241,10 +241,11 @@
 - An agent signs only for a party who has told it to sign for them: a
   signature binds, and `--sign` draws one.
 - What the skill says of engross was tried with the 0.0.4 release: each
-  command, report, exit status, and convention that it names, but for
-  `--sign` exiting with 65 when it signs nothing, which is newer than
-  0.0.4 (where it exits with 0). The skill has an agent check the report
-  as well, which holds with either.
+  command, report, exit status, and convention that it names. Its
+  installation with Homebrew, and `--sign` exiting with 65 when it signs
+  nothing, were tried with the 0.0.5 release, the first to have either;
+  0.0.4 exits with 0 then, so the skill has an agent check the report as
+  well, which holds with both.
 
 ## README
 
