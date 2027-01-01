@@ -193,6 +193,26 @@
   `Cargo.lock` as it's committed, and CI builds and tests on Ubuntu and
   Windows with `--locked`, with and without `libqpdf`.
 
+## Agent skill
+
+- `skills/engross/` is an [Agent Skill][agentskills] that teaches an agent
+  to install engross from the latest release, to write drafts in its
+  conventions, and to check, fill in, make, and sign PDFs. `SKILL.md`
+  covers installing and running engross; `references/drafts.md`, which an
+  agent reads before it writes or edits a draft, the conventions.
+- `npx skills add artob/engross` installs it, since the skills CLI finds a
+  skill in `skills/` by default, and skill directories that take a GitHub
+  repository list it from there. The CLI copies the skill's directory
+  alone. A `SKILL.md` at the top of the repository would make the whole
+  repository the skill's directory, for the CLI to copy into each install.
+  The crate leaves it out.
+- The skill installs a release's binary, with the user's approval, checked
+  against its checksum, and names `cargo install` as the other way.
+- An agent signs only for a party who has told it to sign for them: a
+  signature binds, and `--sign` draws one.
+- What the skill says of engross was tried with the 0.0.4 release: each
+  command, report, exit status, and convention that it names.
+
 ## Assets
 
 - Engross carries its own copies of the Typst templates and the fonts, in
@@ -406,3 +426,4 @@ take the second is still open.
 
 [readmer]: https://github.com/artob/readmer
 [edky]: https://github.com/artob/edky
+[agentskills]: https://agentskills.io/
