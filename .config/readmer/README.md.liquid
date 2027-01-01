@@ -1,0 +1,203 @@
+# {{ project.title }}
+
+{% render 'header/badges/rust', package: package %}
+
+**{{ project.summary }}**
+
+{% render 'header/toc' %}
+
+<p align="center"><img width="66%" alt="The first page of an agreement that engross typeset and signed" src="{{ github.repository.link }}/raw/master/etc/examples/signed.png"/></p>
+
+## ✨ Features
+
+- Available both as the command-line tool [`engross`] and a Rust library.
+- Lays out a Markdown draft as standard company paperwork: US Letter, a
+  Times-like face, numbered clauses, signature blocks, and exhibits.
+- Fills in `[bracketed]` placeholders from a YAML file or the command line,
+  and marks a PDF as a draft while any placeholder is still open.
+- Signs for a party, with their name in handwriting and the date, or leaves
+  fields for an e-signature service to fill in.
+- Attaches other PDFs after the document's own pages, such as exhibits.
+- Writes the same PDF, byte for byte, from the same draft, every time.
+- Self-contained: [Typst] is built in, and in the release binaries, [qpdf]
+  too, so that they need nothing else installed.
+- Comes with an [agent skill] for Claude Code, Codex, Cursor, and others.
+- Cuts red tape: 100% free and unencumbered public domain software.
+
+## 🛠️ Prerequisites
+
+- Nothing, for the [release binaries](#downloading-release-tarballs)
+- To build from source: [{{ package.language.label }}] {{ package.language.minimum_version }}+ and a C toolchain,
+  and a C++20 compiler for the `libqpdf` feature
+- To sign or attach, if built without the `libqpdf` feature: [qpdf]
+
+## ⬇️ Installation
+
+### Installation of the CLI
+
+#### Installation via [Cargo Binstall]
+
+```bash
+cargo binstall -y {{ package.name }}
+```
+
+#### Installation via [mise]
+
+```bash
+mise use -g github:artob/engross
+```
+
+#### Installation via [Cargo]
+
+```bash
+cargo install {{ package.name }} --locked
+```
+
+Built so, `engross` runs the `qpdf` program to sign and attach, unless it's
+built with qpdf's library in it:
+
+```bash
+cargo install {{ package.name }} --locked --features=libqpdf
+```
+
+#### Downloading Release Tarballs
+
+```bash
+wget {{ github.repository.link }}/releases/download/{{ package.version }}/{{ package.name }}-aarch64-apple-darwin.tar.xz
+wget {{ github.repository.link }}/releases/download/{{ package.version }}/{{ package.name }}-aarch64-unknown-linux-gnu.tar.xz
+wget {{ github.repository.link }}/releases/download/{{ package.version }}/{{ package.name }}-x86_64-apple-darwin.tar.xz
+wget {{ github.repository.link }}/releases/download/{{ package.version }}/{{ package.name }}-x86_64-pc-windows-msvc.zip
+wget {{ github.repository.link }}/releases/download/{{ package.version }}/{{ package.name }}-x86_64-unknown-linux-gnu.tar.xz
+```
+
+### Installation of the Agent Skill
+
+#### Installation via [skills]
+
+```bash
+npx skills add artob/engross
+```
+
+### Installation of the Library
+
+<details>
+<summary>Installation from Crates.io</summary>
+
+#### Installation from [Crates.io]
+
+```bash
+cargo add {{ package.name }}
+```
+</details>
+
+<details>
+<summary>Configuration in <code>Cargo.toml</code></summary>
+
+#### Configuration in `Cargo.toml`
+
+Enable all default features:
+
+```toml
+[dependencies]
+{{ package.name }} = { version = "0" }
+```
+
+Enable only specific features:
+
+```toml
+[dependencies]
+{{ package.name }} = { version = "0", default-features = false, features = ["libqpdf"] }
+```
+</details>
+
+## 👉 Examples
+
+### Writing a Draft
+
+A draft is Markdown, with a [few conventions](#draft-conventions) for the
+parts of a legal document:
+
+{% render '.config/readmer/engross-draft.sh-session' %}
+
+### Checking the Placeholders
+
+Each `[bracketed phrase]` is a placeholder. Until each is filled in, the PDF
+is marked as a draft, and `engross --check` lists them:
+
+{% render '.config/readmer/engross-check.sh-session' %}
+
+### Filling In the Placeholders
+
+A YAML file gives the placeholders their values, or `--set` gives them one
+at a time, such as `--set "consultant name=Grace Hopper"`:
+
+{% render '.config/readmer/engross-fill.sh-session' %}
+
+### Signing for a Party
+
+`--sign` signs the signature block whose `Name:` is the party's, and dates
+it. The consultant signs with an e-signature service, which fills in the
+fields that the draft marks:
+
+{% render '.config/readmer/engross-sign.sh-session' %}
+
+### Using the Library
+
+```rust
+use engross::{Options, Values, typeset};
+use std::path::Path;
+
+fn main() -> Result<(), engross::Error> {
+    let mut options = Options::default();
+    options.values = Values::from_yaml_file(Path::new("values.yaml"))?;
+    options.signer = Some("Ada Lovelace".into());
+
+    let report = typeset(Path::new("agreement.md"), Path::new("signed.pdf"), &options)?;
+    println!("{report}"); // nothing open, 3 to sign, signed for Ada Lovelace on ...
+    Ok(())
+}
+```
+
+## 📚 Reference
+
+[docs.rs/{{ package.name }}](https://docs.rs/{{ package.name }})
+
+### Command-Line Interface
+
+{% render '.config/readmer/engross.sh-session' %}
+
+### Draft Conventions
+
+{% render '.config/readmer/conventions.psv' %}
+
+Numbered clauses and lead-ins are set as such in a draft with a signature
+block, or with `style: formal` in its front matter. The [agent skill's
+reference] covers each of these conventions in full.
+
+### Feature Flags
+
+{% render '.config/readmer/features.psv' %}
+
+## 👨‍💻 Development
+
+```bash
+git clone {{ github.repository.url }}
+```
+
+---
+
+{% render 'footer/share', title: project.title, url: github.repository.link %}
+
+[`engross`]: {{ github.repository.link }}#command-line-interface
+[agent skill]: {{ github.repository.link }}/tree/master/skills/engross
+[agent skill's reference]: {{ github.repository.link }}/blob/master/skills/engross/references/drafts.md
+
+[Crates.io]: https://crates.io/crates/{{ package.name }}
+
+[Cargo]: https://rustup.rs
+[Cargo Binstall]: https://crates.io/crates/cargo-binstall
+[Rust]: https://rust-lang.org
+[Typst]: https://typst.app
+[mise]: https://mise.jdx.dev
+[qpdf]: https://qpdf.sourceforge.io
+[skills]: https://skills.sh

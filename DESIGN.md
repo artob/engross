@@ -213,6 +213,18 @@
 - What the skill says of engross was tried with the 0.0.4 release: each
   command, report, exit status, and convention that it names.
 
+## README
+
+- `README.md` is rendered with [Readmer][readmer], as readmer's and edky's
+  are: `make README.md` renders `.config/readmer/README.md.liquid`, so the
+  template is what to edit. The transcripts that it shows, of `engross` on
+  the example in `etc/examples/`, and the picture of the example as it's
+  signed, come from `rake codegen`, which takes `engross` and Poppler's
+  `pdftoppm`; the PDFs that it makes aren't kept.
+- crates.io shows the README too (`readme` in `Cargo.toml`), so it covers
+  what the crate's users need: installing, the draft conventions, and the
+  feature flags.
+
 ## Assets
 
 - Engross carries its own copies of the Typst templates and the fonts, in

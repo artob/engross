@@ -1,0 +1,3 @@
+Feature|Summary
+`cli`|The `engross` command-line program (a default feature)
+`libqpdf`|qpdf's library, built in, in place of the `qpdf` program (takes a C++20 compiler)

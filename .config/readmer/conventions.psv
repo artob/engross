@@ -1,0 +1,12 @@
+In the Markdown draft|Makes in the PDF
+`# Consulting Agreement`|The title, centered, in capitals
+`## Article 1: Services`|An article, its label centered over its title
+`## Exhibit A: Services`|An exhibit, on a new page (also `Schedule`, `Annex`, etc.)
+`1.1 Services.` at a paragraph's start|A numbered clause (also `(a)`, `(1)`, `(i)`, and `A.`)
+`Whereas,` at a paragraph's start|A lead-in in bold (also `Resolved,`, etc.)
+`[effective date]`|A placeholder, which a value fills in, or which stays open
+A paragraph that is only a placeholder|A drafting note, which stays open
+`Signature: [signature]`, then `Name:` and other lines|A signature block, to sign on paper or with `--sign`
+`{{signature}}`, `{{initials}}`, `{{name}}`, `{{date}}`|Fields for an e-signature service
+`<!-- pagebreak -->`|A page break
+`attach: [exhibit.pdf]` in the front matter|Other PDFs, after the document's own pages
