@@ -1,0 +1,57 @@
+# Publishes a release to Homebrew, as one of dist's publish jobs, which
+# `release.yml` runs once the GitHub release is made. It asks the tap,
+# artob/homebrew-tap, for it by pushing it a branch named
+# `bump/engross/VERSION`, with the tap's deploy key that the
+# `HOMEBREW_TAP_DEPLOY_KEY` secret holds; the tap's `bump.yml` then bumps
+# the formula, builds and tests its bottles, and publishes them. It can
+# also be run by hand, for a release that the tap missed.
+name: Publish to Homebrew
+
+on:
+  workflow_call:
+    inputs:
+      plan:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag (e.g., 0.0.5)
+        required: true
+        type: string
+
+jobs:
+  publish:
+    name: Publish to Homebrew
+    runs-on: ubuntu-22.04
+    # The push needs only the deploy key.
+    permissions: {}
+    steps:
+      - name: Ask the tap for the release
+        env:
+          DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          VERSION: ${{ inputs.tag || fromJson(inputs.plan).announcement_tag }}
+          TAP: git@github.com:artob/homebrew-tap.git
+          # GitHub's SSH host key, as `https://api.github.com/meta` gives it.
+          KNOWN_HOST: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9][0-9A-Za-z._+-]*$ ]]
+          branch="bump/engross/$VERSION"
+          key="$RUNNER_TEMP/deploy-key"
+          hosts="$RUNNER_TEMP/known-hosts"
+          (umask 077 && printf '%s\n' "$DEPLOY_KEY" >"$key")
+          printf '%s\n' "$KNOWN_HOST" >"$hosts"
+          ssh="ssh -i $key -o IdentitiesOnly=yes"
+          export GIT_SSH_COMMAND="$ssh -o UserKnownHostsFile=$hosts"
+          git init --quiet "$RUNNER_TEMP/tap"
+          cd "$RUNNER_TEMP/tap"
+          git fetch --quiet --depth=1 "$TAP" master
+          # Push the branch afresh, so that the push is seen even if it is
+          # left over from a failed attempt.
+          if git ls-remote --exit-code "$TAP" "refs/heads/$branch"
+          then
+            git push "$TAP" --delete "$branch"
+          fi
+          git push "$TAP" "FETCH_HEAD:refs/heads/$branch"
+          rm -f "$key"
