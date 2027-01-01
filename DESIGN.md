@@ -187,9 +187,11 @@
   Linux and Windows each build on a runner of their own, as libqpdf's C++
   needs. Both macOS targets build on the ARM `macos-15`, whose toolchain
   builds x86-64 as readily: x86-64 took 16 minutes on `macos-15-intel`,
-  and held up every release for it, but takes 6 there. dist 0.32.0 picks
-  `macos-14` for ARM macOS, which GitHub has retired, and `macos-15-intel`
-  for x86-64, so `dist-workspace.toml` picks `macos-15` for both.
+  and held up every release for it, but took 9 there for 0.0.6, against 5
+  for ARM, which leaves Windows, at 10 to 12, the slowest. dist 0.32.0
+  picks `macos-14` for ARM macOS, which GitHub has retired, and
+  `macos-15-intel` for x86-64, so `dist-workspace.toml` picks `macos-15`
+  for both.
 - A release is published to crates.io too, once its GitHub release is
   made, by a publish job of dist's (`.github/workflows/publish-crates.yml`)
   with trusted publishing: crates.io trusts `release.yml` in this
@@ -215,7 +217,9 @@
   Packages and pushes the result to its `master`, so that its `master`
   never has a version without bottles, nor one that failed to release.
   Asked for only once the GitHub release was made, as a publish job of
-  dist's, Homebrew had it 12 minutes after. A prerelease isn't published.
+  dist's, Homebrew had 0.0.5 12 minutes after it; it had 0.0.6 2 minutes
+  after, and 16 after the tag, against 30 for 0.0.5 (less a failed
+  upload's rerun). A prerelease isn't published.
   The workflow can be run by hand, for a release that the tap missed, as
   can `bump.yml`.
 - A failed release runs its failed jobs once more by itself
