@@ -60,6 +60,16 @@ cargo binstall -y engross
 ```
 
 <details>
+<summary>Installation via Homebrew</summary>
+
+#### Installation via [Homebrew]
+
+```bash
+brew install artob/tap/engross
+```
+</details>
+
+<details>
 <summary>Installation via mise</summary>
 
 #### Installation via [mise]
@@ -335,6 +345,7 @@ git clone https://github.com/artob/engross.git
 
 [Cargo]: https://rustup.rs
 [Cargo Binstall]: https://crates.io/crates/cargo-binstall
+[Homebrew]: https://brew.sh
 [Rust]: https://rust-lang.org
 [Typst]: https://typst.app
 [mise]: https://mise.jdx.dev
