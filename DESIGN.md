@@ -292,6 +292,28 @@
   what the crate's users need: installing, the draft conventions, and the
   feature flags.
 
+## Logo
+
+- The logo, in `etc/logo/`, is a company seal with a handwritten "e" at its
+  center, "ENGROSS" across the top, and "MARKDOWN · PDF" across the bottom,
+  in the ink of engross's signatures, rgb(7%, 13%, 40%). Its lettering is
+  drawn from the fonts that engross sets documents in: La Belle Aurore, its
+  signature hand, for the "e", and Liberation Serif Bold for the rest. The
+  OFL allows using them in a logo.
+- Its angles, clockwise from the top: the edge has 48 scallops, 7.5° wide,
+  which meet at 0°, 7.5°, 15°, and so on. "ENGROSS" spans 57° on either
+  side of 0°, from 303° to 57°, and "MARKDOWN · PDF" as much on either side
+  of 180°, from 123° to 237°: each is spaced out to span it. A dot at 90°
+  and another at 270° stand between them, 33° from each.
+- `etc/logo/logo.py` draws it with fontTools, which sets out its radii and
+  sizes too, and renders it with librsvg's `rsvg-convert`: `python3
+  etc/logo/logo.py` writes all of the files. `logo.svg` is the seal.
+  `logo-horizontal.svg` sets the name beside it, in capitals, as a
+  document's title is set, and `logo-horizontal-white.svg` sets the name in
+  white, for a dark background. The SVGs are shapes alone, without text or
+  fonts, so they look the same everywhere. The PNGs are of the seal at 32
+  to 1024 pixels square, and of the others at 128 and 256 pixels high.
+
 ## Assets
 
 - Engross carries its own copies of the Typst templates and the fonts, in
