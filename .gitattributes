@@ -1,6 +1,7 @@
 # Text files keep their LF line endings everywhere, Windows included: the
 # tests compare files byte for byte, and the binary builds in the templates.
 * text=auto eol=lf
-*.pdf -text
+# PDFs are binary: Git neither converts their line endings nor diffs them.
+*.pdf binary
 *.qdf -text
 Rakefile linguist-vendored
