@@ -141,7 +141,7 @@ wget https://github.com/artob/engross/releases/download/0.0.6/engross-x86_64-unk
 ```
 </details>
 
-### Installation of the Library
+### Installation of the Rust Library
 
 <details>
 <summary>Installation from Crates.io</summary>
@@ -270,7 +270,7 @@ $ engross --fill values.yaml --sign "Ada Lovelace" --date 2027-01-05 agreement.m
 signed.pdf: nothing open, 3 to sign, signed for Ada Lovelace on January 5, 2027
 ```
 
-### Using the Library
+### Using the Rust Library
 
 ```rust
 use engross::{Options, Values, typeset};
