@@ -281,7 +281,9 @@
   template is what to edit. The transcripts that it shows, of `engross` on
   the example in `etc/examples/`, and the picture of the example as it's
   signed, come from `rake codegen`, which takes `engross` and Poppler's
-  `pdftoppm`; the PDFs that it makes aren't kept.
+  `pdftoppm`. The PDFs that it makes of the example, `agreement.pdf` and
+  `signed.pdf`, are kept with it: engross writes them the same, byte for
+  byte, each time, so they change only when what it writes does.
 - crates.io shows the README too (`readme` in `Cargo.toml`), so it covers
   what the crate's users need: installing, the draft conventions, and the
   feature flags.

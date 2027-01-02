@@ -17,6 +17,3 @@
 /rust-toolchain
 /rust-toolchain.toml
 /target
-
-# The PDFs that `rake codegen` makes of the example:
-/etc/examples/*.pdf
