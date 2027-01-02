@@ -35,8 +35,9 @@ Optional YAML between `---` lines at the top of the draft:
 ## Title and headings
 
 - `# Title`: the document's title, centered, in capitals. A title that ends
-  with "of" and a company's name, such as `# Bylaws of Example Labs, Inc.`,
-  sets them on lines of their own.
+  with "of" and a company's name, such as
+  `# Bylaws of The Poetical Science Company`, sets them on lines of their
+  own.
 - `## Article 1: Definitions`, or `## Article 1. Definitions`: an article,
   its label centered over its title.
 - `## Exhibit A: Form of Agreement`: an attachment, on a new page, its label
@@ -81,7 +82,7 @@ before it, with the party's capacity or name. The block is set on the right
 half of the page: a rule to sign on, then the other lines beneath it.
 
 ```markdown
-**EXAMPLE LABS, INC.**
+**THE POETICAL SCIENCE COMPANY**
 
 Signature: [signature]\
 Name: Ada Lovelace\
@@ -105,7 +106,7 @@ Date: [date]
 **PURCHASER:**
 
 Signature: {{signature}}\
-Name: {{name}}\
+Name: [purchaser name]\
 Date: {{date}}
 ```
 
@@ -145,10 +146,10 @@ attach:
     pages: 1-3
 ---
 
-# Stock Purchase Agreement of Example Labs, Inc.
+# Stock Purchase Agreement of The Poetical Science Company
 
 This Stock Purchase Agreement (the "Agreement") is made as of [date of
-signing] between Example Labs, Inc., a Delaware corporation (the
+signing] between The Poetical Science Company, a Delaware corporation (the
 "Company"), and [purchaser name] (the "Purchaser").
 
 ## Article 1: Purchase and Sale
@@ -176,7 +177,7 @@ Date: [date]
 **PURCHASER:**
 
 Signature: {{signature}}\
-Name: {{name}}\
+Name: [purchaser name]\
 Date: {{date}}
 
 ## Exhibit A: Equity Incentive Plan

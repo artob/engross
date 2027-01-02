@@ -88,12 +88,12 @@ C++20 compiler too.
 
    ```yaml
    # Each key is a placeholder's text, in any case, without its brackets.
-   company name: Example Labs, Inc.
-   date of signing: January 5, 2027
+   company name: The Poetical Science Company
+   date of signing: December 10, 2026
    ```
 
    ```bash
-   engross --check --fill values.yaml --set "purchaser name=Ada Lovelace" contract.md
+   engross --check --fill values.yaml --set "purchaser name=Grace Hopper" contract.md
    ```
 
    `--set` overrides the file. Quote a value in the YAML file to fill it in
@@ -106,7 +106,7 @@ C++20 compiler too.
    ```
 
 5. Read the report, a line on stderr such as `contract.pdf: draft, 2 open,
-   3 to sign, 4 pages attached`:
+   2 to sign, 4 pages attached`:
    - `draft, N open`: N placeholders or drafting notes are still open. The
      PDF highlights them, and its footer reads "DRAFT", the count, and the
      draft's Git revision, or "not committed" if Git has no commit of it.

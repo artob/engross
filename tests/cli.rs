@@ -74,7 +74,7 @@ fn sign_fails_for_a_draft() {
 
 #[test]
 fn sign_fails_without_a_block_to_sign() {
-    let draft = DRAFT.replace("[effective date]", "January 5, 2027");
+    let draft = DRAFT.replace("[effective date]", "December 10, 2026");
     let (output, pdf) = engross("sign-nobody", &draft, &["--sign", "Nobody"]);
     let stderr = stderr(&output);
     assert_eq!(output.status.code(), Some(EX_DATAERR), "{stderr}");
