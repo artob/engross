@@ -68,3 +68,41 @@ namespace :codegen do
     end
   end
 end
+
+# Publishes the agent skill on ClawHub, with the `clawhub` CLI (or the one
+# that `CLAWHUB` names), logged in with `clawhub login`. It publishes the
+# version in `Cargo.toml`, once that version is tagged and the tag pushed,
+# from the tag's commit. It passes what a publish otherwise leaves out: the
+# display name, which ClawHub's settings can't change; the categories and
+# topics, as they're set on ClawHub; and the skill's GitHub source, which
+# the CLI doesn't detect for a skill. `DRY_RUN=1` only previews it.
+CLAWHUB = ENV.fetch('CLAWHUB', 'clawhub')
+SKILL = 'skills/engross'
+
+namespace :publish do
+  desc 'Publish the agent skill on ClawHub, at the version in Cargo.toml'
+  task :clawhub do
+    version = File.read('Cargo.toml')[/^version = "(.+)"$/, 1]
+    commit, status = Open3.capture2('git', 'rev-parse', '--verify', '--quiet',
+                                    "refs/tags/#{version}^{commit}")
+    abort "#{version} isn't tagged." unless status.success?
+    commit = commit.strip
+    _, status = Open3.capture2('git', 'ls-remote', '--exit-code', '--tags',
+                               'origin', "refs/tags/#{version}")
+    abort "#{version} isn't pushed." unless status.success?
+    _, status = Open3.capture2('git', 'diff', '--quiet', commit, '--', SKILL)
+    untracked, = Open3.capture2('git', 'ls-files', '--others',
+                                '--exclude-standard', '--', SKILL)
+    unless status.success? && untracked.empty?
+      abort "#{SKILL} differs from what #{version} tagged."
+    end
+    args = [CLAWHUB, 'skill', 'publish', SKILL,
+            '--version', version, '--name', 'Engross',
+            '--categories', 'knowledge,productivity',
+            '--topics', 'legal,contracts,pdf,markdown,typst',
+            '--source-repo', 'artob/engross', '--source-commit', commit,
+            '--source-ref', version, '--source-path', SKILL]
+    args << '--dry-run' if ENV['DRY_RUN']
+    sh(*args)
+  end
+end

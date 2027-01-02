@@ -249,6 +249,17 @@
   alone. A `SKILL.md` at the top of the repository would make the whole
   repository the skill's directory, for the CLI to copy into each install.
   The crate leaves it out.
+- The skill is published on [ClawHub] too, as `artob/engross`, by hand:
+  0.0.6 with `clawhub skill publish ./skills/engross --version 0.0.6`, and
+  each later release with `rake publish:clawhub`. The task publishes the
+  version in `Cargo.toml` from its tag's commit, refusing a skill that
+  differs from the tag's, and passes what a publish otherwise leaves out:
+  the display name, which ClawHub's settings can't change (0.0.6 went out
+  as `engross`); the categories and topics, as set on ClawHub, since a
+  publish that passes them replaces them; and the skill's GitHub source,
+  which the CLI doesn't detect for a skill. ClawHub licenses each skill it
+  publishes under MIT-0, which asks no more of its users than the
+  Unlicense does.
 - The skill installs engross with the user's approval: with Homebrew, if
   they have it, on a Mac with Apple silicon or on Linux, where the tap has
   bottles, since Homebrew puts engross on the `PATH` and keeps it up to
@@ -490,3 +501,4 @@ take the second is still open.
 [edky]: https://github.com/artob/edky
 [artob/homebrew-tap]: https://github.com/artob/homebrew-tap
 [agentskills]: https://agentskills.io/
+[ClawHub]: https://clawhub.ai/artob/skills/engross
