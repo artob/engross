@@ -1,27 +1,33 @@
-# Engross
+<div align="center">
+
+<a href="https://github.com/artob/engross#readme"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/artob/engross/raw/master/etc/logo/logo-horizontal-white.svg"/>
+<img width="440" alt="Engross" src="https://github.com/artob/engross/raw/master/etc/logo/logo-horizontal.svg"/>
+</picture></a>
+
+### Legal paperwork from Markdown, ready to sign
+
+Agreements, NDAs, board consents, offer letters, and stock certificates,<br/>
+typeset as standard US company paperwork, akin to Stripe Atlas's
 
 [![License](https://img.shields.io/badge/license-Public%20Domain-blue.svg)](https://unlicense.org)
 [![Compatibility](https://img.shields.io/badge/rust-1.100%2B-blue)](https://endoflife.date/rust)
 [![Package on Crates.io](https://img.shields.io/crates/v/engross)](https://crates.io/crates/engross)
 [![Documentation](https://img.shields.io/docsrs/engross?label=docs.rs)](https://docs.rs/engross)
 [![Agent Skill on skills.sh](https://skills.sh/b/artob/engross)](https://skills.sh/artob/engross)
+[![CI](https://github.com/artob/engross/actions/workflows/rust.yaml/badge.svg)](https://github.com/artob/engross/actions/workflows/rust.yaml)
 
-**Engross converts Markdown into legal PDFs, ready to sign, akin to Stripe Atlas paperwork.**
-
-<sub>
-
-[[Features](#-features)] |
-[[Prerequisites](#%EF%B8%8F-prerequisites)] |
-[[Installation](#%EF%B8%8F-installation)] |
-[[Examples](#-examples)] |
-[[Reference](#-reference)] |
-[[Development](#%E2%80%8D-development)]
-
-</sub>
+**[Features](#-features)** &nbsp;·&nbsp;
+**[Installation](#%EF%B8%8F-installation)** &nbsp;·&nbsp;
+**[Examples](#-examples)** &nbsp;·&nbsp;
+**[Reference](#-reference)** &nbsp;·&nbsp;
+**[Development](#%E2%80%8D-development)**
 
 <br/>
 
-<p align="center"><img width="66%" alt="The first page of an agreement that engross typeset and signed" src="https://github.com/artob/engross/raw/master/etc/examples/signed.png"/></p>
+<img width="100%" alt="A Markdown draft of a consulting agreement, and the first page of the PDF that engross makes of it, signed for Ada Lovelace, with the command that makes it" src="https://github.com/artob/engross/raw/master/.config/readmer/hero.png"/>
+
+</div>
 
 ## ✨ Features
 

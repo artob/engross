@@ -1,13 +1,30 @@
-# {{ project.title }}
+<div align="center">
+
+<a href="{{ github.repository.link }}#readme"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="{{ github.repository.link }}/raw/master/etc/logo/logo-horizontal-white.svg"/>
+<img width="440" alt="{{ project.title }}" src="{{ github.repository.link }}/raw/master/etc/logo/logo-horizontal.svg"/>
+</picture></a>
+
+### Legal paperwork from Markdown, ready to sign
+
+Agreements, NDAs, board consents, offer letters, and stock certificates,<br/>
+typeset as standard US company paperwork, akin to Stripe Atlas's
 
 {% render 'header/badges/rust', package: package %}
 [![Agent Skill on skills.sh](https://skills.sh/b/artob/engross)](https://skills.sh/artob/engross)
+[![CI](https://github.com/artob/engross/actions/workflows/rust.yaml/badge.svg)](https://github.com/artob/engross/actions/workflows/rust.yaml)
 
-**{{ project.summary }}**
+**[Features](#-features)** &nbsp;·&nbsp;
+**[Installation](#%EF%B8%8F-installation)** &nbsp;·&nbsp;
+**[Examples](#-examples)** &nbsp;·&nbsp;
+**[Reference](#-reference)** &nbsp;·&nbsp;
+**[Development](#%E2%80%8D-development)**
 
-{% render 'header/toc' %}
+<br/>
 
-<p align="center"><img width="66%" alt="The first page of an agreement that engross typeset and signed" src="{{ github.repository.link }}/raw/master/etc/examples/signed.png"/></p>
+<img width="100%" alt="A Markdown draft of a consulting agreement, and the first page of the PDF that engross makes of it, signed for Ada Lovelace, with the command that makes it" src="{{ github.repository.link }}/raw/master/.config/readmer/hero.png"/>
+
+</div>
 
 ## ✨ Features
 

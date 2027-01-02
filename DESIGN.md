@@ -280,10 +280,20 @@
 
 - `README.md` is rendered with [Readmer][readmer], as readmer's and edky's
   are: `make README.md` renders `.config/readmer/README.md.liquid`, so the
-  template is what to edit. The transcripts that it shows, of `engross` on
-  the example in `etc/examples/`, and the picture of the example as it's
-  signed, come from `rake codegen`, which takes `engross` and Poppler's
-  `pdftoppm`. The PDFs that it makes of the example, `agreement.pdf` and
+  template is what to edit.
+- Its top departs from theirs: the logo, centered, with the name in white
+  on a dark background (a `<picture>` that asks `prefers-color-scheme`);
+  a tagline; the badges; links to the sections; and a picture of the
+  example draft beside the page that engross signs of it, with the command
+  between them. It links the images from GitHub, since the crate leaves
+  them out.
+- The transcripts that it shows, of `engross` on the example in
+  `etc/examples/`, and the pictures come from `rake codegen`, which takes
+  `engross`, Poppler's `pdftoppm`, and `typst`. `.config/readmer/hero.typ`
+  draws the top picture from the draft, in an excerpt that it wraps again
+  to fit, the picture of its signed page, and the command's transcript,
+  with Typst's fonts and engross's alone, so that it's the same
+  everywhere. The PDFs that it makes of the example, `agreement.pdf` and
   `signed.pdf`, are kept with it: engross writes them the same, byte for
   byte, each time, so they change only when what it writes does. They
   record the Git revision of `agreement.md`, so `rake codegen` runs after

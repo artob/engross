@@ -20,12 +20,14 @@ end
 
 # What `README.md` shows, which `make README.md` renders with Readmer from
 # `.config/readmer/`: transcripts of `engross`, on the example draft in
-# `etc/examples/`, and a picture of the example as engross signs it. They
-# run the `engross` on the PATH, or the one that `ENGROSS` names.
+# `etc/examples/`, and a picture of the draft beside the page that engross
+# signs of it. They run the `engross` and `typst` on the PATH, or the ones
+# that `ENGROSS` and `TYPST` name.
 require 'open3'
 require 'shellwords'
 
 ENGROSS = ENV.fetch('ENGROSS', 'engross')
+TYPST = ENV.fetch('TYPST', 'typst')
 EXAMPLES = File.join(__dir__, 'etc/examples')
 SESSIONS = {
   'engross' => ['engross'],
@@ -49,8 +51,8 @@ def transcript(commands)
   text.include?('{{') ? "{% raw %}#{text}{%- endraw %}\n" : text
 end
 
-desc 'Generate what README.md shows: transcripts, and a picture'
-task codegen: %w[codegen:sessions codegen:picture]
+desc 'Generate what README.md shows: transcripts, and pictures'
+task codegen: %w[codegen:sessions codegen:picture codegen:hero]
 
 namespace :codegen do
   desc 'Generate the transcripts in .config/readmer/*.sh-session'
@@ -66,6 +68,16 @@ namespace :codegen do
       sh 'pdftoppm', '-png', '-r', '150', '-f', '1', '-singlefile',
          'signed.pdf', 'signed'
     end
+  end
+
+  # With only Typst's own fonts and engross's, so that it's the same
+  # everywhere.
+  desc 'Generate .config/readmer/hero.png, with Typst'
+  task hero: :picture do
+    sh TYPST, 'compile', '--ignore-system-fonts',
+       '--font-path', 'etc/assets/fonts', '--root', '.',
+       '--format', 'png', '--ppi', '144',
+       '.config/readmer/hero.typ', '.config/readmer/hero.png'
   end
 end
 
