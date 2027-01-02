@@ -195,25 +195,37 @@ $ cat agreement.md
 # Consulting Agreement
 
 This Consulting Agreement (the "Agreement") is made as of [effective date]
-between Example Labs, Inc., a Delaware corporation (the "Company"), and
-[consultant name] (the "Consultant").
+between The Poetical Science Company, a Delaware corporation (the
+"Company"), and [consultant name] (the "Consultant").
 
 ## Article 1: Services
 
-1.1 Services. The Consultant performs the services described in Exhibit A,
-for up to [monthly hours] hours a month.
+1.1 Services. The Consultant performs the services described in Exhibit A
+(the "Services"), for up to [monthly hours] hours a month.
 
 1.2 Fees. The Company pays the Consultant $150 an hour, within 30 days of
 each monthly invoice.
 
-## Article 2: Confidentiality
+1.3 Expenses. The Company reimburses expenses that it approves in advance.
 
-2.1 Confidential Information. The Consultant keeps the Company's
-information confidential, during this Agreement and for three years after.
+## Article 2: Term and Termination
+
+2.1 Term. This Agreement continues until either party terminates it.
+
+2.2 Termination. Either party may terminate this Agreement on 14 days' notice.
+
+## Article 3: General
+
+3.1 Confidentiality. The Consultant keeps the Company's information
+confidential, during this Agreement and for three years after.
+
+3.2 Work Product. The Company owns the work product of the Services.
+
+3.3 Governing Law. The laws of the State of Delaware govern this Agreement.
 
 In Witness Whereof, the parties have signed this Agreement.
 
-**EXAMPLE LABS, INC.**
+**THE POETICAL SCIENCE COMPANY**
 
 Signature: [signature]\
 Name: Ada Lovelace\
@@ -223,7 +235,7 @@ Date: [date]
 **CONSULTANT**
 
 Signature: {{signature}}\
-Name: {{name}}\
+Name: [consultant name]\
 Date: {{date}}
 
 ## Exhibit A: Services
@@ -252,11 +264,11 @@ at a time, such as `--set "consultant name=Grace Hopper"`:
 
 ```shellsession
 $ cat values.yaml
-effective date: January 5, 2027
+effective date: December 10, 2026
 consultant name: Grace Hopper
 monthly hours: 20
 $ engross --fill values.yaml agreement.md
-agreement.pdf: nothing open, 3 to sign
+agreement.pdf: nothing open, 2 to sign
 ```
 
 ### Signing for a Party
@@ -266,8 +278,8 @@ it. The consultant signs with an e-signature service, which fills in the
 fields that the draft marks:
 
 ```shellsession
-$ engross --fill values.yaml --sign "Ada Lovelace" --date 2027-01-05 agreement.md -o signed.pdf
-signed.pdf: nothing open, 3 to sign, signed for Ada Lovelace on January 5, 2027
+$ engross --fill values.yaml --sign "Ada Lovelace" --date 2026-12-10 agreement.md -o signed.pdf
+signed.pdf: nothing open, 2 to sign, signed for Ada Lovelace on December 10, 2026
 ```
 
 ### Using the Rust Library
@@ -282,7 +294,7 @@ fn main() -> Result<(), engross::Error> {
     options.signer = Some("Ada Lovelace".into());
 
     let report = typeset(Path::new("agreement.md"), Path::new("signed.pdf"), &options)?;
-    println!("{report}"); // nothing open, 3 to sign, signed for Ada Lovelace on ...
+    println!("{report}"); // nothing open, 2 to sign, signed for Ada Lovelace on ...
     Ok(())
 }
 ```

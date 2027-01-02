@@ -33,7 +33,7 @@ SESSIONS = {
   'engross-check' => ['engross --check agreement.md'],
   'engross-fill' => ['cat values.yaml', 'engross --fill values.yaml agreement.md'],
   'engross-sign' => ['engross --fill values.yaml --sign "Ada Lovelace" ' \
-                     '--date 2027-01-05 agreement.md -o signed.pdf'],
+                     '--date 2026-12-10 agreement.md -o signed.pdf'],
 }
 
 # Returns a transcript of commands, as they run in `etc/examples/`, without

@@ -212,7 +212,7 @@ fn main() -> Result<(), engross::Error> {
     options.signer = Some("Ada Lovelace".into());
 
     let report = typeset(Path::new("agreement.md"), Path::new("signed.pdf"), &options)?;
-    println!("{report}"); // nothing open, 3 to sign, signed for Ada Lovelace on ...
+    println!("{report}"); // nothing open, 2 to sign, signed for Ada Lovelace on ...
     Ok(())
 }
 ```
