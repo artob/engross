@@ -1,9 +1,9 @@
 <div align="center">
 
-<a href="https://github.com/artob/engross#readme"><picture>
+<picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://github.com/artob/engross/raw/master/etc/logo/logo-horizontal-white.svg"/>
 <img width="440" alt="Engross" src="https://github.com/artob/engross/raw/master/etc/logo/logo-horizontal.svg"/>
-</picture></a>
+</picture>
 
 ### Legal paperwork from Markdown, ready to sign
 
