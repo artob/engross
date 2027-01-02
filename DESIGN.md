@@ -283,7 +283,9 @@
   signed, come from `rake codegen`, which takes `engross` and Poppler's
   `pdftoppm`. The PDFs that it makes of the example, `agreement.pdf` and
   `signed.pdf`, are kept with it: engross writes them the same, byte for
-  byte, each time, so they change only when what it writes does.
+  byte, each time, so they change only when what it writes does. They
+  record the Git revision of `agreement.md`, so `rake codegen` runs after
+  a change to it is committed, and its PDFs are committed after that.
 - crates.io shows the README too (`readme` in `Cargo.toml`), so it covers
   what the crate's users need: installing, the draft conventions, and the
   feature flags.
