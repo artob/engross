@@ -52,6 +52,26 @@
 npx skills add artob/engross
 ```
 
+<details>
+<summary>Installation via ClawHub</summary>
+
+#### Installation via [ClawHub]
+
+```bash
+clawhub install engross
+```
+</details>
+
+<details>
+<summary>Installation via OpenClaw</summary>
+
+#### Installation via [OpenClaw]
+
+```bash
+openclaw skills install @artob/engross
+```
+</details>
+
 ### Installation of the CLI
 
 #### Installation via [Homebrew]
@@ -346,7 +366,9 @@ git clone https://github.com/artob/engross.git
 
 [Cargo]: https://rustup.rs
 [Cargo Binstall]: https://crates.io/crates/cargo-binstall
+[ClawHub]: https://clawhub.ai
 [Homebrew]: https://brew.sh
+[OpenClaw]: https://openclaw.ai
 [Rust]: https://rust-lang.org
 [Typst]: https://typst.app
 [mise]: https://mise.jdx.dev
