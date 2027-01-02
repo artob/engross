@@ -73,9 +73,9 @@ end
 # that `CLAWHUB` names), logged in with `clawhub login`. It publishes the
 # version in `Cargo.toml`, once that version is tagged and the tag pushed,
 # from the tag's commit. It passes what a publish otherwise leaves out: the
-# display name, which ClawHub's settings can't change; the categories and
-# topics, as they're set on ClawHub; and the skill's GitHub source, which
-# the CLI doesn't detect for a skill. `DRY_RUN=1` only previews it.
+# categories and topics, as they're set on ClawHub, and the skill's GitHub
+# source, which the CLI doesn't detect for a skill. `DRY_RUN=1` only
+# previews it.
 CLAWHUB = ENV.fetch('CLAWHUB', 'clawhub')
 SKILL = 'skills/engross'
 
@@ -97,7 +97,7 @@ namespace :publish do
       abort "#{SKILL} differs from what #{version} tagged."
     end
     args = [CLAWHUB, 'skill', 'publish', SKILL,
-            '--version', version, '--name', 'Engross',
+            '--version', version,
             '--categories', 'knowledge,productivity',
             '--topics', 'legal,contracts,pdf,markdown,typst',
             '--source-repo', 'artob/engross', '--source-commit', commit,

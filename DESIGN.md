@@ -254,10 +254,12 @@
   each later release with `rake publish:clawhub`. The task publishes the
   version in `Cargo.toml` from its tag's commit, refusing a skill that
   differs from the tag's, and passes what a publish otherwise leaves out:
-  the display name, which ClawHub's settings can't change (0.0.6 went out
-  as `engross`); the categories and topics, as set on ClawHub, since a
-  publish that passes them replaces them; and the skill's GitHub source,
-  which the CLI doesn't detect for a skill. ClawHub licenses each skill it
+  the categories and topics, as set on ClawHub, since a publish that
+  passes them replaces them, and the skill's GitHub source, which the CLI
+  doesn't detect for a skill. ClawHub shows the skill's name as `engross`
+  whatever `--name` says (0.1.0 passed `Engross`), seemingly from the
+  `name` in `SKILL.md`, which the Agent Skills format keeps lowercase; its
+  settings can't change it either. ClawHub licenses each skill it
   publishes under MIT-0, which asks no more of its users than the
   Unlicense does.
 - The skill installs engross with the user's approval: with Homebrew, if
